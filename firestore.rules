@@ -79,21 +79,19 @@ service cloud.firestore {
      * @description Public users can view approved messages. Signed-in users can create messages. Admins can read all messages and approve them.
      */
     match /messages/{messageId} {
-        // Admins can read, update, and delete any message.
-        allow read, update, delete: if isAdmin();
-        
-        // Non-admins can read a message only if it is approved.
+        // Admins can perform any action on any message.
+        allow read, write: if isAdmin();
+
+        // Any signed-in user can create a message, but it must be submitted as unapproved.
+        allow create: if isSignedIn() && request.resource.data.isApproved == false;
+
+        // Any user (signed-in or not) can read an individual message if it is approved.
         allow get: if resource.data.isApproved == true;
         
-        // Any signed-in user can create a message, but it must be unapproved.
-        allow create: if isSignedIn() && request.resource.data.isApproved == false;
-        
-        // Collection-level list is tricky. Admins can list everything.
-        // For non-admins, the queries in the app MUST include `where('isApproved', '==', true)`
-        // This rule allows that specific query.
-        allow list: if isAdmin() || (isSignedIn() && request.query.isApproved == true);
+        // Any user (signed-in or not) can list messages, but only if they are querying for approved messages.
+        // The client-side query MUST include `where('isApproved', '==', true)`.
+        allow list: if request.query.where.isApproved == true;
     }
-
 
     /**
      * @description Defines the admin role. Existence of a document for a user ID grants admin privileges.
