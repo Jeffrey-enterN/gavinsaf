@@ -2,12 +2,12 @@
 import type { Poll } from './types';
 
 let currentPoll: Poll = {
-  question: 'Should Gavin follow Mike and wipe for him from now on?',
+  question: "Should Gavin's dad make Gavin keep Chewie in his room forever?",
   options: [
-    { text: 'Yes', votes: 200 },
-    { text: 'No', votes: 800 },
+    { text: 'Yes', votes: 0 },
+    { text: 'No', votes: 0 },
   ],
-  totalVotes: 1000,
+  totalVotes: 0,
 };
 
 export function getPoll(): Poll {

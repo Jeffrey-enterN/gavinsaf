@@ -49,10 +49,10 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
         <CardContent>
           <form action={formAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <VoteButton optionText="Yes" variant="primary">
-              Wipe Away, Gavin!
+              Yes, forever!
             </VoteButton>
             <VoteButton optionText="No" variant="secondary">
-              Ew, that's gross!
+              No, let Chewie out!
             </VoteButton>
           </form>
         </CardContent>
@@ -77,14 +77,14 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
             <div className="space-y-2">
                 <div className="w-full">
                      <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                        <span>WIPE AWAY</span>
+                        <span>YES, FOREVER!</span>
                         <span>{option1Percentage.toFixed(1)}%</span>
                     </div>
                     <Progress value={option1Percentage} className="h-6 [&>div]:bg-primary" />
                 </div>
                 <div className="w-full">
                      <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                        <span>EW, GROSS</span>
+                        <span>NO, LET CHEWIE OUT!</span>
                         <span>{option2Percentage.toFixed(1)}%</span>
                     </div>
                     <Progress value={option2Percentage} className="h-6 [&>div]:bg-destructive" />
