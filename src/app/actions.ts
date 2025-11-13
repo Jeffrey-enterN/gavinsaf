@@ -2,24 +2,16 @@
 
 import { revalidatePath } from 'next/cache';
 import type { Poll } from '@/lib/types';
-
-// Simple in-memory store for the prototype. This will reset on server restarts.
-let currentPoll: Poll = {
-  question: 'Is having a daily poll a good way to drive engagement?',
-  options: [
-    { text: 'Yes, absolutely!', votes: 138 },
-    { text: 'No, not really.', votes: 42 },
-  ],
-  totalVotes: 180,
-};
+import { getPoll as getCurrentPoll, updatePoll } from '@/lib/poll-store';
 
 export async function getPoll(): Promise<Poll> {
   // Add a small delay to simulate network latency
-  await new Promise(resolve => setTimeout(resolve, 500));
-  return JSON.parse(JSON.stringify(currentPoll));
+  await new Promise(resolve => setTimeout(resolve, 200));
+  return getCurrentPoll();
 }
 
-export async function registerVote(formData: FormData) {
+export async function registerVote(previousState: Poll, formData: FormData): Promise<Poll> {
+  const currentPoll = getCurrentPoll();
   const optionText = formData.get('option') as string;
 
   if (optionText) {
@@ -27,16 +19,18 @@ export async function registerVote(formData: FormData) {
     if (option) {
       option.votes += 1;
       currentPoll.totalVotes += 1;
+      updatePoll(currentPoll);
     }
   }
   revalidatePath('/');
+  return getCurrentPoll();
 }
 
 export async function setNewQuestion(formData: FormData) {
   const question = formData.get('question') as string;
 
   if (question && question.trim().length > 0) {
-    currentPoll = {
+    const newPoll = {
       question: question.trim(),
       options: [
         { text: 'Yes', votes: 0 },
@@ -44,6 +38,7 @@ export async function setNewQuestion(formData: FormData) {
       ],
       totalVotes: 0,
     };
+    updatePoll(newPoll);
   }
   revalidatePath('/');
   revalidatePath('/admin');

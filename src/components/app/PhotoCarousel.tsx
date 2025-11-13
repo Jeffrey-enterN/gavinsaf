@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Carousel,
   CarouselContent,
@@ -9,13 +8,29 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Badge } from '@/components/ui/badge';
 import Autoplay from 'embla-carousel-autoplay';
+
+const carouselImages = [
+    {
+        "src": "https://images.unsplash.com/photo-1618338781933-46735a22d5d8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjYXJ0b29uJTIwY2F0JTIwaW4lMjBjb3AlMjB1bmlmb3JtfGVufDB8fHx8MTc0MjQ4NjM4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+        "alt": "Cartoon cat police officer arresting a person.",
+        "hint": "cartoon cat"
+    },
+    {
+        "src": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXR8ZW58MHx8fHwxNzQyNDg2NDQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+        "alt": "A regular cat.",
+        "hint": "cat"
+    },
+    {
+        "src": "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjYXJ0b29uJTIwY2F0fGVufDB8fHx8MTc0MjQ4NjQ3N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+        "alt": "A cartoon cat with sunglasses.",
+        "hint": "cartoon cat"
+    }
+];
 
 export function PhotoCarousel() {
   return (
-    <section className="w-full">
+    <div className="border-2 border-primary p-1">
       <Carousel
         opts={{
           align: 'start',
@@ -30,41 +45,24 @@ export function PhotoCarousel() {
         className="w-full"
       >
         <CarouselContent>
-          {PlaceHolderImages.map((item, index) => (
-            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
-              <div className="p-1">
-                <Card className="overflow-hidden">
-                  <CardContent className="relative flex aspect-video items-center justify-center p-0">
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.type === 'photo' ? item.description : item.name}
-                      fill
-                      className="object-cover transition-transform duration-300 hover:scale-105"
-                      data-ai-hint={item.imageHint}
-                    />
-                    {item.type === 'sponsor' ? (
-                      <>
-                        <div className="absolute inset-0 bg-black/50" />
-                        <div className="relative z-10 text-center text-white p-4">
-                          <Badge variant="secondary" className="mb-2">Sponsored</Badge>
-                          <h3 className="text-2xl font-bold">{item.name}</h3>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent" />
-                         <p className="absolute bottom-4 left-4 text-white font-semibold z-10">{item.description}</p>
-                      </>
-                    )}
-                  </CardContent>
-                </Card>
+          {carouselImages.map((item, index) => (
+            <CarouselItem key={index}>
+              <div className="relative aspect-[16/9] w-full overflow-hidden">
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  className="object-cover"
+                  data-ai-hint={item.hint}
+                />
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="hidden sm:flex" />
-        <CarouselNext className="hidden sm:flex" />
+        {/* The design doesn't have next/prev buttons, but these are kept for accessibility if needed, though hidden */}
+        <CarouselPrevious className="hidden" />
+        <CarouselNext className="hidden" />
       </Carousel>
-    </section>
+    </div>
   );
 }

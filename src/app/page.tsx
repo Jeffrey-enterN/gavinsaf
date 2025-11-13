@@ -1,22 +1,61 @@
-import { Header } from '@/components/app/Header';
 import { PhotoCarousel } from '@/components/app/PhotoCarousel';
 import PollDisplay from '@/components/app/PollDisplay';
 import { getPoll } from '@/app/actions';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+// Mock data for previous votes and mission briefing
+const previousVotes = [
+  { date: 'May 21', title: 'Fortnite Skills Assessment', description: 'Is Gavin bad at Fortnite? 8,102 yes, 120 no. Verdict: literally the worst.' },
+  { date: 'May 22', title: 'Grounding Protocol', description: 'Should Gavin be grounded for wash odyssey? 8,094 yes, 414 no. Grounding authorized.' },
+  { date: 'May 23', title: 'Coolness Evaluation', description: 'Is Gavin a dork or what? 888 yes, 1700 no. Cool status: contact.' },
+];
 
 export default async function Home() {
   const poll = await getPoll();
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <Header />
-      <main className="flex flex-1 flex-col items-center gap-8 p-4 md:p-8">
-        <div className="w-full max-w-4xl">
-          <PollDisplay initialPoll={poll} />
-        </div>
-        <div className="w-full max-w-6xl">
-          <PhotoCarousel />
-        </div>
-      </main>
-    </div>
+    <main className="flex min-h-screen w-full flex-col items-center gap-8 p-4 md:p-8">
+      <div className="w-full max-w-4xl text-center">
+        <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>Gavin's Daily</h1>
+        <h2 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>Dilemma</h2>
+        <p className="mt-4 text-sm text-muted-foreground">Community-coerced decisions about Gavin's increasingly bizarre life scenarios. Today's question requires your input to determine his fate.</p>
+      </div>
+
+      <div className="w-full max-w-4xl">
+        <p className="text-xs text-primary mb-1">Sponsored by</p>
+        <p className="text-sm font-bold text-primary mb-4">Friskies - The cat food that makes cleaning up after Luke Skywhisker worth it</p>
+        <PhotoCarousel />
+      </div>
+
+      <div className="w-full max-w-4xl">
+        <PollDisplay initialPoll={poll} />
+      </div>
+
+      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8">
+        <Card className="border-2 bg-card/80">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl text-primary uppercase">Previous Votes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {previousVotes.map((vote, index) => (
+                <div key={index}>
+                  <p className="text-sm font-bold text-primary">{vote.date} | {vote.title}</p>
+                  <p className="text-xs text-muted-foreground">{vote.description}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-2 bg-card/80">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl text-primary uppercase">Mission Briefing</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">Return daily for new scenarios involving Gavin and Luke Skywhisker. All missions require public vote for authorization.</p>
+          </CardContent>
+        </Card>
+      </div>
+    </main>
   );
 }

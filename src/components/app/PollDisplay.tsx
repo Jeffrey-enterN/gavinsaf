@@ -1,26 +1,25 @@
 'use client';
 
-import { useFormStatus } from 'react-dom';
+import { useFormStatus, useFormState } from 'react-dom';
 import type { Poll } from '@/lib/types';
 import { registerVote } from '@/app/actions';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import ResultsChart from './ResultsChart';
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 
 interface PollDisplayProps {
   initialPoll: Poll;
 }
 
-function VoteButton({ optionText, children }: { optionText: string, children: React.ReactNode }) {
+function VoteButton({ optionText, children, variant }: { optionText: string; children: React.ReactNode, variant: 'primary' | 'secondary' }) {
   const { pending } = useFormStatus();
   return (
     <Button
       type="submit"
       name="option"
       value={optionText}
-      className="w-full text-lg py-6 transition-all duration-300 transform active:scale-95"
-      variant={optionText.toLowerCase().includes('yes') ? 'default' : 'secondary'}
+      className="w-full text-lg py-6 transition-all duration-300 transform active:scale-95 font-bold uppercase"
+      variant={variant === 'primary' ? 'default' : 'destructive'}
       disabled={pending}
     >
       {pending ? 'Voting...' : children}
@@ -30,37 +29,72 @@ function VoteButton({ optionText, children }: { optionText: string, children: Re
 
 
 export default function PollDisplay({ initialPoll }: PollDisplayProps) {
+    const [poll, formAction] = useFormState(registerVote, initialPoll);
+
+    const option1 = poll.options[0] || { text: 'Yes', votes: 0 };
+    const option2 = poll.options[1] || { text: 'No', votes: 0 };
+    const totalVotes = poll.totalVotes;
+    const option1Percentage = totalVotes > 0 ? (option1.votes / totalVotes) * 100 : 0;
+    const option2Percentage = totalVotes > 0 ? (option2.votes / totalVotes) * 100 : 0;
+
+
   return (
-    <Card className="w-full shadow-lg hover:shadow-xl transition-shadow duration-300">
-      <CardHeader>
-        <CardTitle className="text-2xl md:text-3xl font-bold text-center font-headline leading-tight">
-          {initialPoll.question}
-        </CardTitle>
-        <CardDescription className="text-center pt-2">
-          Cast your vote! You can vote as many times as you like.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center">
-          <form action={registerVote} className="flex flex-col gap-4">
-            <VoteButton optionText="Yes">
-              <ThumbsUp className="mr-2" /> Yes
+    <div className="space-y-4">
+      <Card className="w-full border-2 bg-card/80">
+        <CardHeader>
+          <CardTitle className="text-2xl md:text-3xl font-bold text-center font-headline uppercase text-primary">
+            {poll.question}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form action={formAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <VoteButton optionText="Yes" variant="primary">
+              Wipe Away, Gavin!
             </VoteButton>
-            <VoteButton optionText="No">
-               <ThumbsDown className="mr-2" /> No
+            <VoteButton optionText="No" variant="secondary">
+              Ew, that's gross!
             </VoteButton>
           </form>
-          <div className="relative">
-             <div className="absolute -left-4 top-0 bottom-0 w-px bg-border hidden md:block" />
-             <ResultsChart poll={initialPoll} />
-          </div>
-        </div>
-      </CardContent>
-      <CardFooter>
-        <p className="text-sm text-muted-foreground w-full text-center">
-          Total Votes: {initialPoll.totalVotes.toLocaleString()}
-        </p>
-      </CardFooter>
-    </Card>
+        </CardContent>
+      </Card>
+      
+      <Card className="w-full border-2 bg-card/80">
+        <CardHeader>
+            <CardTitle className="font-headline text-2xl text-primary uppercase text-center">Vote Results</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+            <div className="grid grid-cols-2 gap-4 items-center">
+                <div className="text-left">
+                    <p className="font-bold text-4xl text-primary">{option1.votes}</p>
+                    <p className="text-sm uppercase text-muted-foreground">{option1.text}</p>
+                </div>
+                <div className="text-right">
+                    <p className="font-bold text-4xl text-destructive">{option2.votes}</p>
+                    <p className="text-sm uppercase text-muted-foreground">{option2.text}</p>
+                </div>
+            </div>
+
+            <div className="space-y-2">
+                <div className="w-full">
+                     <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                        <span>WIPE AWAY</span>
+                        <span>{option1Percentage.toFixed(1)}%</span>
+                    </div>
+                    <Progress value={option1Percentage} className="h-6 [&>div]:bg-primary" />
+                </div>
+                <div className="w-full">
+                     <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                        <span>EW, GROSS</span>
+                        <span>{option2Percentage.toFixed(1)}%</span>
+                    </div>
+                    <Progress value={option2Percentage} className="h-6 [&>div]:bg-destructive" />
+                </div>
+            </div>
+             <div className="text-center text-sm uppercase text-muted-foreground pt-4">
+                Total Votes: {totalVotes}
+            </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
