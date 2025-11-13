@@ -75,17 +75,21 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows users to create messages, but restricts read/write to admins based on approval status.
-     * @path /messages/{messageId}
-     * @allow create: if isSignedIn()
-     * @allow get, list, update, delete: if isAdmin()
-     * @deny: if !isAdmin()
-     * @principle Enforces admin-only access for managing messages.
+     * @description Public users can view approved messages. Signed-in users can create messages. Admins can read all messages and approve them.
      */
     match /messages/{messageId} {
-      allow create: if isSignedIn();
-      allow get, list, update, delete: if isAdmin();
+        // Anyone can read approved messages
+        allow get: if resource.data.isApproved == true;
+        // Anyone can list approved messages
+        allow list: if resource.data.isApproved == true;
+        // Any signed-in user can create a message, but it must be unapproved.
+        allow create: if isSignedIn() && request.resource.data.isApproved == false;
+        // Only admins can update (e.g., to approve a message) or delete.
+        allow update, delete: if isAdmin();
+        // Admins can also read unapproved messages
+        allow get, list: if isAdmin();
     }
+
 
     /**
      * @description Defines the admin role. Existence of a document for a user ID grants admin privileges.

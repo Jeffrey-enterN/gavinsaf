@@ -4,6 +4,7 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Orbitron, Exo_2 } from 'next/font/google';
 import BottomNav from '@/components/app/BottomNav';
+import { FirebaseClientProvider } from '@/firebase';
 
 const orbitron = Orbitron({
   subsets: ['latin'],
@@ -29,9 +30,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={cn('min-h-screen bg-background font-body antialiased pb-16', orbitron.variable, exo2.variable)}>
-        {children}
-        <BottomNav />
-        <Toaster />
+        <FirebaseClientProvider>
+          {children}
+          <BottomNav />
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );

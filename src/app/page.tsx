@@ -3,6 +3,7 @@ import PollDisplay from '@/components/app/PollDisplay';
 import { getPoll } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
+import MessageWall from '@/components/app/MessageWall';
 
 // Mock data for previous votes and mission briefing
 const previousVotes = [
@@ -36,6 +37,10 @@ export default async function Home() {
 
       <div className="w-full max-w-4xl">
         <PollDisplay initialPoll={poll} />
+      </div>
+      
+      <div className="w-full max-w-4xl">
+        <MessageWall />
       </div>
 
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8">
