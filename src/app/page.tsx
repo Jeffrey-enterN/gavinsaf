@@ -2,6 +2,7 @@ import { PhotoCarousel } from '@/components/app/PhotoCarousel';
 import PollDisplay from '@/components/app/PollDisplay';
 import { getPoll } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Link from 'next/link';
 
 // Mock data for previous votes and mission briefing
 const previousVotes = [
@@ -22,8 +23,14 @@ export default async function Home() {
       </div>
 
       <div className="w-full max-w-4xl">
-        <p className="text-xs text-primary mb-1">Sponsored by</p>
-        <p className="text-sm font-bold text-primary mb-4">Friskies - The cat food that makes cleaning up after Luke Skywhisker worth it</p>
+        <Card className="mb-8 border-2 bg-card/80">
+            <CardContent className="p-4 text-center">
+                <p className="text-xs text-primary mb-1">Sponsored by</p>
+                <Link href="https://www.barkbox.com" target="_blank" rel="noopener noreferrer" className="text-lg font-bold text-primary hover:underline">
+                    BarkBox
+                </Link>
+            </CardContent>
+        </Card>
         <PhotoCarousel />
       </div>
 
