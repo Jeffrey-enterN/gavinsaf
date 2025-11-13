@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={cn('min-h-screen bg-background font-body antialiased pb-16', orbitron.variable, exo2.variable)}>
+      <body className={cn('min-h-screen bg-background font-body antialiased pb-16', orbitron.variable, exo2.variable)} suppressHydrationWarning>
         <FirebaseClientProvider>
           {children}
           <BottomNav />
