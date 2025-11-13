@@ -88,7 +88,7 @@ service cloud.firestore {
         // Any user (signed-in or not) can read an individual message if it is approved.
         allow get: if resource.data.isApproved == true;
         
-        // Any user (signed-in or not) can list messages, but only if they are querying for approved messages.
+        // Anyone can list messages, but only if they are querying for approved messages.
         // The client-side query MUST include `where('isApproved', '==', true)`.
         allow list: if request.query.where.isApproved == true;
     }
