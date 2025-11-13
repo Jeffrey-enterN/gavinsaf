@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "Photo": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Photo",
+      "type": "object",
+      "description": "Represents a photo in the carousel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Photo entity."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the photo.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the photo."
+        },
+        "order": {
+          "type": "number",
+          "description": "Order of the photo in the carousel."
+        },
+        "sponsorId": {
+          "type": "string",
+          "description": "Reference to Sponsor. (Relationship: Sponsor 1:N Photo). Null if not a sponsor slot."
+        }
+      },
+      "required": [
+        "id",
+        "imageUrl",
+        "description",
+        "order"
+      ]
+    },
+    "Sponsor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Sponsor",
+      "type": "object",
+      "description": "Represents a sponsor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Sponsor entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the sponsor."
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "URL of the sponsor's logo.",
+          "format": "uri"
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "URL of the sponsor's website.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "logoUrl",
+        "websiteUrl"
+      ]
+    },
+    "DailyQuestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DailyQuestion",
+      "type": "object",
+      "description": "Represents the daily polling question.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DailyQuestion entity."
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The text of the daily question."
+        },
+        "option1": {
+          "type": "string",
+          "description": "The first answer option for the daily question."
+        },
+        "option2": {
+          "type": "string",
+          "description": "The second answer option for the daily question."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date for when the daily question is active.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date for when the daily question is active.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "questionText",
+        "option1",
+        "option2",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "Vote": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Vote",
+      "type": "object",
+      "description": "Represents a user's vote on a daily question.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Vote entity."
+        },
+        "dailyQuestionId": {
+          "type": "string",
+          "description": "Reference to DailyQuestion. (Relationship: DailyQuestion 1:N Vote)"
+        },
+        "voteOption": {
+          "type": "number",
+          "description": "The vote option selected (1 or 2)."
+        },
+        "voteDateTime": {
+          "type": "string",
+          "description": "The date and time the vote was cast.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "dailyQuestionId",
+        "voteOption",
+        "voteDateTime"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a message left on the message wall.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Message entity."
+        },
+        "messageText": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "submittedDateTime": {
+          "type": "string",
+          "description": "The date and time the message was submitted.",
+          "format": "date-time"
+        },
+        "isApproved": {
+          "type": "boolean",
+          "description": "Indicates whether the message has been approved by an administrator."
+        }
+      },
+      "required": [
+        "id",
+        "messageText",
+        "submittedDateTime",
+        "isApproved"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/photos/{photoId}",
+        "definition": {
+          "entityName": "Photo",
+          "schema": {
+            "$ref": "#/backend/entities/Photo"
+          },
+          "description": "Stores photo carousel data. Anyone can read photos.",
+          "params": [
+            {
+              "name": "photoId",
+              "description": "Unique identifier for the photo."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/sponsors/{sponsorId}",
+        "definition": {
+          "entityName": "Sponsor",
+          "schema": {
+            "$ref": "#/backend/entities/Sponsor"
+          },
+          "description": "Stores sponsor data. Only admins can read or write.",
+          "params": [
+            {
+              "name": "sponsorId",
+              "description": "Unique identifier for the sponsor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/daily_questions/{dailyQuestionId}",
+        "definition": {
+          "entityName": "DailyQuestion",
+          "schema": {
+            "$ref": "#/backend/entities/DailyQuestion"
+          },
+          "description": "Stores daily question data. Anyone can read, only admins can write.",
+          "params": [
+            {
+              "name": "dailyQuestionId",
+              "description": "Unique identifier for the daily question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/daily_questions/{dailyQuestionId}/votes/{voteId}",
+        "definition": {
+          "entityName": "Vote",
+          "schema": {
+            "$ref": "#/backend/entities/Vote"
+          },
+          "description": "Stores votes for each daily question. Users can create votes, anyone can read.",
+          "params": [
+            {
+              "name": "dailyQuestionId",
+              "description": "Unique identifier for the daily question."
+            },
+            {
+              "name": "voteId",
+              "description": "Unique identifier for the vote."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores messages left on the message wall. Users can create messages, only admins can approve. Includes 'isApproved' flag for authorization.",
+          "params": [
+            {
+              "name": "messageId",
+              "description": "Unique identifier for the message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "admin_role",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Marks a user as an admin. Existence of document determines admin status.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Daily Poll Carousel application, emphasizing security, scalability, and maintainability. Authorization Independence is achieved through denormalization where necessary, particularly for the `Message` entity's approval status. Structural Segregation ensures that different types of data are stored in separate collections with specific security rules. Access Modeling follows consistent patterns using path-based ownership and explicit global roles. The structure includes collections for photos (`photos`), sponsors (`sponsors`), daily questions (`daily_questions`), votes (`votes`), messages (`messages`), and admin roles (`roles_admin`). The `messages` collection stores user-submitted messages, and the `isApproved` field within each message facilitates admin approval. An `roles_admin` collection is used to simply check the existence of a user's ID for admin privileges. This structure supports the required QAPs by segregating public data (photos, daily questions) from private/admin data (sponsors, unapproved messages, admin roles) and using existence checks for admin roles, allowing secure `list` operations."
+  }
+}
