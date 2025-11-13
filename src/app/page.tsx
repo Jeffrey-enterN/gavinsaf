@@ -19,7 +19,7 @@ export default async function Home() {
       <div className="w-full max-w-4xl text-center">
         <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>You Control</h1>
         <h2 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>Gavin's Destiny</h2>
-        <p className="mt-4 text-sm text-muted-foreground">Community-coerced decisions about Gavin's increasingly bizarre life scenarios. Today's question requires your input to determine his fate.</p>
+        <p className="mt-4 text-sm text-muted-foreground">GavinSucksAtFortnite is an opportunity for community-driven outcomes that will have a tremendous impact on Gavin's life in a permanent regard. Check back daily for new votes that will determine his fate.</p>
       </div>
 
       <div className="w-full max-w-4xl">
