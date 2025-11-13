@@ -56,7 +56,7 @@ service cloud.firestore {
      * @principle Allows public read access to daily questions; restricts writes to admins.
      */
     match /daily_questions/{dailyQuestionId} {
-      allow get, list: if true;
+      allow get, list: true;
       allow create, update, delete: if isAdmin();
     }
 
@@ -67,7 +67,8 @@ service cloud.firestore {
      * @allow create: if isSignedIn();
      * @deny (update, delete): if false
      * @principle Allows users to submit votes; restricts modification/deletion.
-     */
+     
+    */
     match /daily_questions/{dailyQuestionId}/votes/{voteId} {
       allow get, list: if true;
       allow create: if isSignedIn();
@@ -78,16 +79,19 @@ service cloud.firestore {
      * @description Public users can view approved messages. Signed-in users can create messages. Admins can read all messages and approve them.
      */
     match /messages/{messageId} {
-        // Anyone can read approved messages
+        // Admins can read, update, and delete any message.
+        allow read, update, delete: if isAdmin();
+        
+        // Non-admins can read a message only if it is approved.
         allow get: if resource.data.isApproved == true;
-        // Anyone can list approved messages
-        allow list: if resource.data.isApproved == true;
+        
         // Any signed-in user can create a message, but it must be unapproved.
         allow create: if isSignedIn() && request.resource.data.isApproved == false;
-        // Only admins can update (e.g., to approve a message) or delete.
-        allow update, delete: if isAdmin();
-        // Admins can also read unapproved messages
-        allow get, list: if isAdmin();
+        
+        // Collection-level list is tricky. Admins can list everything.
+        // For non-admins, the queries in the app MUST include `where('isApproved', '==', true)`
+        // This rule allows that specific query.
+        allow list: if isAdmin() || (isSignedIn() && request.query.isApproved == true);
     }
 
 
