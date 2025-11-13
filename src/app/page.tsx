@@ -17,8 +17,8 @@ export default async function Home() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center gap-8 p-4 md:p-8">
       <div className="w-full max-w-4xl text-center">
-        <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>Gavin's Daily</h1>
-        <h2 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>Dilemma</h2>
+        <h1 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>You Control</h1>
+        <h2 className="font-headline text-5xl md:text-7xl font-bold text-primary uppercase" style={{ textShadow: '0 0 10px hsl(var(--primary))' }}>Gavin's Destiny</h2>
         <p className="mt-4 text-sm text-muted-foreground">Community-coerced decisions about Gavin's increasingly bizarre life scenarios. Today's question requires your input to determine his fate.</p>
       </div>
 

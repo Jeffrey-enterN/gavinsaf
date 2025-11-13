@@ -12,7 +12,7 @@ export default async function AdminDashboardPage() {
        <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-card/80 backdrop-blur-sm">
          <div className="container flex h-16 items-center">
             <Link href="/" className="font-bold text-lg text-primary">
-                GAVIN'S DAILY DILEMMA
+                YOU CONTROL GAVIN'S DESTINY
             </Link>
             <nav className="ml-auto">
                 <Button variant="ghost" asChild>

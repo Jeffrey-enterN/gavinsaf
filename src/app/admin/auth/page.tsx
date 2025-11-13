@@ -44,7 +44,7 @@ export default function AdminAuthPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
             <Link href="/" className="font-bold text-2xl text-primary font-headline">
-                GAVIN'S DAILY DILEMMA
+                YOU CONTROL GAVIN'S DESTINY
             </Link>
         </div>
         <Card className="border-2">

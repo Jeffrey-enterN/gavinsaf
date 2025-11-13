@@ -17,7 +17,7 @@ const exo2 = Exo_2({
 
 
 export const metadata: Metadata = {
-  title: "Gavin's Daily Dilemma",
+  title: "You Control Gavin's Destiny",
   description: 'Vote on daily questions and see what others think!',
 };
 
