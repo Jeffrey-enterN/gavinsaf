@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormStatus, useFormState } from 'react-dom';
+import { useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
 import type { Poll } from '@/lib/types';
 import { registerVote } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,7 @@ function VoteButton({ optionText, children, variant }: { optionText: string; chi
 
 
 export default function PollDisplay({ initialPoll }: PollDisplayProps) {
-    const [poll, formAction] = useFormState(registerVote, initialPoll);
+    const [poll, formAction] = useActionState(registerVote, initialPoll);
 
     const option1 = poll.options[0] || { text: 'Yes', votes: 0 };
     const option2 = poll.options[1] || { text: 'No', votes: 0 };
