@@ -2,30 +2,28 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import type { Poll, DailyQuestion } from '@/lib/types';
+import type { Poll } from '@/lib/types';
 import { getPoll as getPollFromStore, updatePoll } from '@/lib/poll-store';
-
 
 export async function getPoll(): Promise<Poll | null> {
   return getPollFromStore();
 }
 
-export async function registerVote(pollId: string, option: 1 | 2) {
+export async function registerVote(currentState: any, formData: FormData): Promise<Poll> {
     const poll = getPollFromStore();
-    if (poll.id !== pollId) {
-        return { error: 'Poll not found' };
-    }
+    
+    const option = parseInt(formData.get('option') as string, 10);
 
     if (option === 1) {
         poll.options[0].votes += 1;
-    } else {
+    } else if (option === 2) {
         poll.options[1].votes += 1;
     }
     poll.totalVotes += 1;
     
     updatePoll(poll);
-    revalidatePath('/');
-    return { success: true };
+    revalidatePath('/'); // Still good to have for other parts of the page
+    return getPollFromStore(); // Return the new state
 }
 
 

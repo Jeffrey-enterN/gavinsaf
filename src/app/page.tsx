@@ -58,7 +58,7 @@ export default function Home() {
       </div>
 
       <div className="w-full max-w-4xl">
-        {poll && <PollDisplay initialPoll={poll as Poll & { id: string }} />}
+        {poll && <PollDisplay initialPoll={poll} />}
         {!poll && !isLoading && (
             <Card className="w-full border-2 bg-card/80">
                 <CardHeader>

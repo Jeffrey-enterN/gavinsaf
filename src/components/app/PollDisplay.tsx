@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Poll } from '@/lib/types';
 import { registerVote } from '@/app/actions';
@@ -11,7 +11,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 
 interface PollDisplayProps {
-  initialPoll: Poll & { id: string };
+  initialPoll: Poll;
 }
 
 function VoteButton({ option, children, variant }: { option: 1 | 2; children: React.ReactNode, variant: 'primary' | 'secondary' }) {
@@ -33,31 +33,7 @@ function VoteButton({ option, children, variant }: { option: 1 | 2; children: Re
 
 export default function PollDisplay({ initialPoll }: PollDisplayProps) {
     const { toast } = useToast();
-
-    // The component now relies on the `initialPoll` prop which is dynamically fetched.
-    const poll = initialPoll;
-
-    const handleVote = async (formData: FormData) => {
-        if (!poll.id) {
-             toast({ variant: 'destructive', title: 'Error', description: 'Poll ID is missing.' });
-            return;
-        }
-
-        const option = parseInt(formData.get('option') as string, 10);
-        if (option !== 1 && option !== 2) {
-             toast({ variant: 'destructive', title: 'Error', description: 'Invalid vote option.' });
-            return;
-        }
-
-        const result = await registerVote(poll.id, option);
-
-        if (result?.error) {
-            toast({ variant: 'destructive', title: 'Vote failed', description: result.error });
-        } else {
-            toast({ title: 'Success', description: 'Your vote has been cast!' });
-        }
-    };
-
+    const [poll, formAction, isPending] = useActionState(registerVote, initialPoll);
 
     const option1 = poll.options[0] || { text: 'Yes', votes: 0, label: 'Yes' };
     const option2 = poll.options[1] || { text: 'No', votes: 0, label: 'No' };
@@ -75,7 +51,7 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={handleVote} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form action={formAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <VoteButton option={1} variant="primary">
               {option1.label}
             </VoteButton>
