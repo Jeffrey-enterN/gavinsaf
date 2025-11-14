@@ -105,9 +105,9 @@ export async function updatePollDetails(formData: FormData) {
     // If no active poll, create one.
     if (!docToUpdate) {
         const newPollData: Omit<DailyQuestion, 'id'> = {
-            questionText: question || "Should Gavin be kicked out so Chewie can have his room?",
-            option1: option1 || "Kick Out Gavin!",
-            option2: option2 || "Kick Out the Dog!",
+            questionText: "Should Gavin be kicked out so Chewie can have his room?",
+            option1: "Kick Out Gavin!",
+            option2: "Kick Out the Dog!",
             startDate: Timestamp.now(),
             endDate: Timestamp.fromDate(new Date(Date.now() + 24 * 60 * 60 * 1000)), // 24 hours from now
             sponsorId: sponsorId || null,
