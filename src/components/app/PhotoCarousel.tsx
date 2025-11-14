@@ -12,6 +12,11 @@ import Autoplay from 'embla-carousel-autoplay';
 
 const carouselImages = [
     {
+        "src": "https://firebasestorage.googleapis.com/v0/b/studio-8692957171-66e6d.firebasestorage.app/o/29a0b3f7-61d1-4d87-bcd8-c75c2db57654_1750041933683%20(1).png?alt=media&token=167b307e-fe5d-4894-a59f-e2249a91584b",
+        "alt": "A figure in a futuristic suit looks out over a desolate, rocky landscape with a dramatic sky.",
+        "hint": "futuristic landscape"
+    },
+    {
         "src": "https://firebasestorage.googleapis.com/v0/b/studio-8692957171-66e6d.firebasestorage.app/o/07a06c66-4be2-4e14-9749-b7308720b91e_1750041933683.png?alt=media&token=1a8e321f-6f78-41d8-beff-071fcb305746",
         "alt": "A heroic figure in a futuristic setting, holding a glowing staff with a city in the background.",
         "hint": "future hero"
