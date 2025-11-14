@@ -6,10 +6,8 @@ import { PhotoCarousel } from '@/components/app/PhotoCarousel';
 import PollDisplay from '@/components/app/PollDisplay';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { useFirestore, useCollection, useAuth, useUser, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit, Timestamp } from 'firebase/firestore';
-import type { DailyQuestion, Sponsor, Poll } from '@/lib/types';
-import { initiateAnonymousSignIn } from '@/firebase';
+import type { Poll } from '@/lib/types';
+import { getPoll } from '@/app/actions';
 
 // Mock data for previous votes
 const previousVotes = [
@@ -19,62 +17,19 @@ const previousVotes = [
 ];
 
 export default function Home() {
-  const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
-  const auth = useAuth();
-  
+  const [poll, setPoll] = useState<Poll | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      initiateAnonymousSignIn(auth);
+    async function fetchPoll() {
+      setIsLoading(true);
+      const pollData = await getPoll();
+      setPoll(pollData);
+      setIsLoading(false);
     }
-  }, [isUserLoading, user, auth]);
+    fetchPoll();
+  }, []);
 
-  const questionsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(
-        collection(firestore, 'daily_questions'),
-        where('endDate', '>=', Timestamp.now()),
-        limit(1)
-    );
-  }, [firestore]);
-
-  const { data: questions, isLoading: isLoadingQuestions } = useCollection<DailyQuestion>(questionsQuery);
-  const activeQuestion = useMemo(() => questions?.find(q => q.startDate.toDate() <= new Date()), [questions]);
-  
-  const sponsorQuery = useMemoFirebase(() => {
-    if (!firestore || !activeQuestion?.sponsorId) return null;
-    return query(
-        collection(firestore, 'sponsors'), 
-        where('id', '==', activeQuestion.sponsorId), 
-        limit(1)
-    );
-  }, [firestore, activeQuestion]);
-
-  const { data: sponsors, isLoading: isLoadingSponsors } = useCollection<Sponsor>(sponsorQuery);
-  const sponsor = sponsors?.[0];
-
-  const votesCollectionRef = useMemoFirebase(() => 
-    activeQuestion ? collection(firestore, 'daily_questions', activeQuestion.id, 'votes') : null
-  , [firestore, activeQuestion]);
-  
-  const { data: votes, isLoading: votesLoading } = useCollection(votesCollectionRef);
-
-  const poll: Poll | null = useMemo(() => {
-    if (!activeQuestion || votes === null) return null;
-
-    return {
-      question: activeQuestion.questionText,
-      sponsor: sponsor ? { name: sponsor.name, url: sponsor.websiteUrl } : { name: 'No Sponsor', url: '#' },
-      options: [
-          { text: activeQuestion.option1, votes: votes.filter(v => v.voteOption === 1).length, label: activeQuestion.option1 },
-          { text: activeQuestion.option2, votes: votes.filter(v => v.voteOption === 2).length, label: activeQuestion.option2 },
-      ],
-      totalVotes: votes.length,
-      id: activeQuestion.id,
-    };
-  }, [activeQuestion, sponsor, votes]);
-  
-  const isLoading = isLoadingQuestions || isUserLoading || votesLoading || isLoadingSponsors;
 
   if (isLoading) {
     return <div className="flex min-h-screen items-center justify-center">Loading...</div>

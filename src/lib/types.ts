@@ -1,4 +1,4 @@
-import type { Timestamp } from 'firebase/firestore';
+
 
 export type PollOption = {
   text: string;
@@ -22,8 +22,8 @@ export interface DailyQuestion {
     questionText: string;
     option1: string;
     option2: string;
-    startDate: Timestamp;
-    endDate: Timestamp;
+    startDate: Date;
+    endDate: Date;
     sponsorId?: string;
 }
 
@@ -32,7 +32,7 @@ export interface Vote {
     dailyQuestionId: string;
     userId: string;
     voteOption: 1 | 2;
-    voteDateTime: Timestamp;
+    voteDateTime: Date;
 }
 
 export interface Sponsor {

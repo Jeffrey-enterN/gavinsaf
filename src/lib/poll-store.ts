@@ -1,26 +1,27 @@
-// This file is no longer the primary source of truth.
-// Poll data is now managed in Firestore.
-// This is kept for potential fallback or reference, but is not actively used by the main poll display.
+
+// This file IS the source of truth for the poll data.
 import type { Poll } from './types';
 
 let currentPoll: Poll = {
-  id: 'local',
-  question: "Should Gavin's dad make Gavin keep Chewie in his room forever?",
+  id: 'local-1',
+  question: "Should Gavin be kicked out so Chewie can have his room?",
   sponsor: {
     name: 'BarkBox',
     url: 'https://www.barkbox.com',
   },
   options: [
-    { text: 'Yes', votes: 0, label: 'Chewie Deserves Gavin\'s Room' },
-    { text: 'No', votes: 0, label: 'Abandon the Dog' },
+    { text: 'Yes', votes: 0, label: 'Kick Out Gavin!' },
+    { text: 'No', votes: 0, label: 'Kick Out the Dog!' },
   ],
   totalVotes: 0,
 };
 
 export function getPoll(): Poll {
+  // Return a copy to prevent direct mutation of the store from outside
   return JSON.parse(JSON.stringify(currentPoll));
 }
 
 export function updatePoll(newPoll: Poll): void {
+  // Update the entire poll object
   currentPoll = JSON.parse(JSON.stringify(newPoll));
 }

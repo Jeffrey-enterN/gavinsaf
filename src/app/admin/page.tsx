@@ -1,67 +1,28 @@
 
 'use client';
 
+import { useEffect, useState } from 'react';
 import AdminPage from '@/components/app/AdminPage';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit, Timestamp } from 'firebase/firestore';
-import { useCollection } from '@/firebase/firestore/use-collection';
-import type { DailyQuestion, Sponsor, Poll } from '@/lib/types';
-import { useMemo } from 'react';
+import type { Poll } from '@/lib/types';
+import { getPoll } from '@/app/actions';
 
 
 export default function AdminDashboardPage() {
-  const firestore = useFirestore();
+    const [poll, setPoll] = useState<Poll | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-  const questionsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(
-        collection(firestore, 'daily_questions'),
-        where('endDate', '>=', Timestamp.now()),
-        limit(1)
-    );
-  }, [firestore]);
-
-  const { data: questions, isLoading: isLoadingQuestions } = useCollection<DailyQuestion>(questionsQuery);
-  const activeQuestion = useMemo(() => questions?.find(q => q.startDate.toDate() <= new Date()), [questions]);
-  
-  const sponsorQuery = useMemoFirebase(() => {
-    if (!firestore || !activeQuestion?.sponsorId) return null;
-    return query(
-        collection(firestore, 'sponsors'), 
-        where('id', '==', activeQuestion.sponsorId), 
-        limit(1)
-    );
-  }, [firestore, activeQuestion]);
-
-  const { data: sponsors, isLoading: isLoadingSponsors } = useCollection<Sponsor>(sponsorQuery);
-  const sponsor = sponsors?.[0];
-
-  const poll = useMemo<Poll | null>(() => {
-    if (isLoadingQuestions) return null;
-    
-    const questionData = activeQuestion;
-    let sponsorData = { name: '', url: '' };
-    if (sponsor) {
-        sponsorData.name = sponsor.name;
-        sponsorData.url = sponsor.websiteUrl;
-    }
-    
-    return {
-        id: questionData?.id || 'new-poll',
-        question: questionData?.questionText || "Should Gavin be kicked out so Chewie can have his room?",
-        sponsor: sponsorData,
-        options: [
-            { text: 'Yes', votes: 0, label: questionData?.option1 || 'Kick Out Gavin!' },
-            { text: 'No', votes: 0, label: questionData?.option2 || 'Kick Out the Dog!' },
-        ],
-        totalVotes: 0, // Vote counts are handled on the main page
-    };
-  }, [activeQuestion, sponsor, isLoadingQuestions]);
-
-  const isLoading = isLoadingQuestions || isLoadingSponsors;
+    useEffect(() => {
+        const fetchPoll = async () => {
+            setIsLoading(true);
+            const pollData = await getPoll();
+            setPoll(pollData);
+            setIsLoading(false);
+        }
+        fetchPoll();
+    }, []);
 
 
   if (isLoading) {
@@ -95,16 +56,7 @@ export default function AdminDashboardPage() {
           {poll ? (
             <AdminPage poll={poll} />
           ) : (
-             <AdminPage poll={{
-                id: 'new-poll',
-                question: "Should Gavin be kicked out so Chewie can have his room?",
-                sponsor: { name: '', url: '' },
-                options: [
-                    { text: 'Yes', votes: 0, label: 'Kick Out Gavin!' },
-                    { text: 'No', votes: 0, label: 'Kick Out the Dog!' },
-                ],
-                totalVotes: 0,
-            }} />
+             <Card><CardContent><p>No poll data available.</p></CardContent></Card>
           )}
         </div>
       </main>

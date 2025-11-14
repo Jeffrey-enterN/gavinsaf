@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useActionState, useEffect } from 'react';
@@ -7,7 +8,6 @@ import { registerVote } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 interface PollDisplayProps {
@@ -32,17 +32,12 @@ function VoteButton({ option, children, variant }: { option: 1 | 2; children: Re
 
 
 export default function PollDisplay({ initialPoll }: PollDisplayProps) {
-    const { user } = useUser();
     const { toast } = useToast();
 
     // The component now relies on the `initialPoll` prop which is dynamically fetched.
     const poll = initialPoll;
 
     const handleVote = async (formData: FormData) => {
-        if (!user) {
-            toast({ variant: 'destructive', title: 'Error', description: 'You must be signed in to vote.' });
-            return;
-        }
         if (!poll.id) {
              toast({ variant: 'destructive', title: 'Error', description: 'Poll ID is missing.' });
             return;
@@ -54,7 +49,7 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
             return;
         }
 
-        const result = await registerVote(poll.id, option, user.uid);
+        const result = await registerVote(poll.id, option);
 
         if (result?.error) {
             toast({ variant: 'destructive', title: 'Vote failed', description: result.error });
