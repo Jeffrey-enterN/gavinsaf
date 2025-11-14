@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { Orbitron, Exo_2 } from 'next/font/google';
+import { Orbitron, Exo_2, Inconsolata } from 'next/font/google';
 import BottomNav from '@/components/app/BottomNav';
 import { FirebaseClientProvider } from '@/firebase';
 
@@ -14,6 +14,11 @@ const orbitron = Orbitron({
 const exo2 = Exo_2({
   subsets: ['latin'],
   variable: '--font-exo2',
+});
+
+const inconsolata = Inconsolata({
+  subsets: ['latin'],
+  variable: '--font-inconsolata',
 });
 
 
@@ -29,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={cn('min-h-screen bg-background font-body antialiased pb-16', orbitron.variable, exo2.variable)} suppressHydrationWarning>
+      <body className={cn('min-h-screen bg-background font-body antialiased pb-16', orbitron.variable, exo2.variable, inconsolata.variable)} suppressHydrationWarning>
         <FirebaseClientProvider>
           {children}
           <BottomNav />

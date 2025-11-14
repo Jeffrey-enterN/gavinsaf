@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 export default function BottomNav() {
   const pathname = usePathname();
 
-  // Don't show on the admin page itself or the auth page for it
+  // Don't show on the admin pages
   if (pathname.startsWith('/admin')) {
     return null;
   }
@@ -18,7 +18,7 @@ export default function BottomNav() {
       <div className="container flex h-16 items-center justify-end">
         <nav>
           <Button variant="ghost" asChild>
-            <Link href="/admin/auth">
+            <Link href="/adminstuff">
               <Shield className="mr-2 h-4 w-4" />
               Admin Portal
             </Link>

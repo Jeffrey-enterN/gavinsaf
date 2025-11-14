@@ -6,6 +6,10 @@ body {
   font-family: 'Exo 2', sans-serif;
 }
 
+@keyframes blink { 50% { opacity: 0; } }
+.animate-blink { animation: blink 1s step-end infinite; }
+
+
 @layer base {
   :root {
     --background: 248 39% 10%;

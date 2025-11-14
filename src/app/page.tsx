@@ -59,7 +59,9 @@ export default async function Home() {
             <CardTitle className="font-headline text-2xl text-primary uppercase">Mission Briefing</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Return daily for new scenarios involving Gavin and Luke Skywhisker. All missions require public vote for authorization.</p>
+            <p className="text-sm text-muted-foreground">Return daily for new scenarios involving Gavin and Luke Skywhisker. All missions require public vote for authorization.
+                <Link href="/admin/auth" className="text-xs text-background/50 hover:text-primary/50 transition-colors"> Authorized personnel only.</Link>
+            </p>
           </CardContent>
         </Card>
       </div>
