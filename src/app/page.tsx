@@ -1,18 +1,104 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import { PhotoCarousel } from '@/components/app/PhotoCarousel';
 import PollDisplay from '@/components/app/PollDisplay';
-import { getPoll } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
+import { useFirestore, useCollection, useAuth, useUser } from '@/firebase';
+import { collection, query, where, limit, getDocs } from 'firebase/firestore';
+import type { DailyQuestion, Sponsor } from '@/lib/types';
+import { initiateAnonymousSignIn } from '@/firebase';
 
-// Mock data for previous votes and mission briefing
+// Mock data for previous votes
 const previousVotes = [
   { date: 'May 21', title: 'Fortnite Skills Assessment', description: 'Is Gavin bad at Fortnite? 8,102 yes, 120 no. Verdict: literally the worst.' },
   { date: 'May 22', title: 'Grounding Protocol', description: 'Should Gavin be grounded for wash odyssey? 8,094 yes, 414 no. Grounding authorized.' },
   { date: 'May 23', title: 'Coolness Evaluation', description: 'Is Gavin a dork or what? 888 yes, 1700 no. Cool status: contact.' },
 ];
 
-export default async function Home() {
-  const poll = await getPoll();
+export default function Home() {
+  const [dailyQuestion, setDailyQuestion] = useState<DailyQuestion | null>(null);
+  const [sponsor, setSponsor] = useState<Sponsor | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [isUserLoading, user, auth]);
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    const fetchDailyQuestion = async () => {
+      setIsLoading(true);
+      try {
+        const now = new Date();
+        const q = query(
+          collection(firestore, 'daily_questions'),
+          where('startDate', '<=', now),
+          where('endDate', '>=', now),
+          limit(1)
+        );
+
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const doc = querySnapshot.docs[0];
+          const questionData = { id: doc.id, ...doc.data() } as DailyQuestion;
+          setDailyQuestion(questionData);
+
+          // Fetch sponsor if there's a sponsorId
+          if (questionData.sponsorId) {
+            const sponsorQuery = query(collection(firestore, 'sponsors'), where('id', '==', questionData.sponsorId), limit(1));
+            const sponsorSnapshot = await getDocs(sponsorQuery);
+            if(!sponsorSnapshot.empty) {
+                const sponsorDoc = sponsorSnapshot.docs[0];
+                setSponsor({ id: sponsorDoc.id, ...sponsorDoc.data() } as Sponsor)
+            } else {
+                setSponsor(null);
+            }
+          } else {
+            setSponsor(null);
+          }
+
+        } else {
+          setDailyQuestion(null);
+          setSponsor(null);
+        }
+      } catch (error) {
+        console.error("Error fetching daily question:", error);
+        setDailyQuestion(null);
+        setSponsor(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDailyQuestion();
+  }, [firestore]);
+  
+  const votesCollectionRef = dailyQuestion ? collection(firestore, 'daily_questions', dailyQuestion.id, 'votes') : null;
+  const { data: votes, isLoading: votesLoading } = useCollection(votesCollectionRef);
+
+  const poll = dailyQuestion && votes ? {
+    question: dailyQuestion.questionText,
+    sponsor: sponsor || { name: 'No Sponsor', url: '#' },
+    options: [
+        { text: dailyQuestion.option1, votes: votes.filter(v => v.voteOption === 1).length, label: dailyQuestion.option1 },
+        { text: dailyQuestion.option2, votes: votes.filter(v => v.voteOption === 2).length, label: dailyQuestion.option2 },
+    ],
+    totalVotes: votes.length,
+    id: dailyQuestion.id,
+  } : null;
+
+  if (isLoading || isUserLoading) {
+    return <div className="flex min-h-screen items-center justify-center">Loading...</div>
+  }
 
   return (
     <main className="flex min-h-screen w-full flex-col items-center gap-8 p-4 md:p-8">
@@ -23,19 +109,31 @@ export default async function Home() {
       </div>
 
       <div className="w-full max-w-4xl">
-        <Card className="mb-8 border-2 bg-card/80">
-            <CardContent className="p-4 text-center">
-                <p className="text-xs text-primary mb-1">Sponsored by</p>
-                <Link href={poll.sponsor.url} target="_blank" rel="noopener noreferrer" className="text-lg font-bold text-primary hover:underline">
-                    {poll.sponsor.name}
-                </Link>
-            </CardContent>
-        </Card>
+        {poll && poll.sponsor && poll.sponsor.name !== 'No Sponsor' && (
+            <Card className="mb-8 border-2 bg-card/80">
+                <CardContent className="p-4 text-center">
+                    <p className="text-xs text-primary mb-1">Sponsored by</p>
+                    <Link href={poll.sponsor.url} target="_blank" rel="noopener noreferrer" className="text-lg font-bold text-primary hover:underline">
+                        {poll.sponsor.name}
+                    </Link>
+                </CardContent>
+            </Card>
+        )}
         <PhotoCarousel />
       </div>
 
       <div className="w-full max-w-4xl">
-        <PollDisplay initialPoll={poll} />
+        {poll && <PollDisplay initialPoll={poll} />}
+        {!poll && !isLoading && (
+            <Card className="w-full border-2 bg-card/80">
+                <CardHeader>
+                    <CardTitle className="text-2xl md:text-3xl font-bold text-center font-headline uppercase text-primary">No Active Poll</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-center text-muted-foreground">There is no active poll right now. Please check back later!</p>
+                </CardContent>
+            </Card>
+        )}
       </div>
       
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8">

@@ -1,0 +1,115 @@
+/**
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a role-based access control model with public read access to certain collections.
+ *
+ * Data Structure:
+ * - /photos/{photoId}: Publicly readable photo carousel data.
+ * - /sponsors/{sponsorId}: Sponsor data, only accessible to admins.
+ * - /daily_questions/{dailyQuestionId}: Publicly readable daily question data, only admins can write.
+ * - /daily_questions/{dailyQuestionId}/votes/{voteId}: User votes on daily questions. Users can create, anyone can read.
+ * - /roles_admin/{userId}: Admin role assignments. Existence of a document indicates admin status.
+ *
+ * Key Security Decisions:
+ * - Public read access to photos and daily questions.
+ * - Admin-only access to sponsors and modification of daily questions.
+ * - User-owned votes.
+ * - No user listing is allowed for the admin role.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows anyone to read photos, but restricts writes.
+     * @path /photos/{photoId}
+     * @allow (get, list): if true
+     * @deny (create, update, delete): if false
+     * @principle Allows public read access to photo carousel data; restricts writes to admins (not yet implemented).
+     */
+    match /photos/{photoId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Restricts access to sponsors to admin users only.
+     * @path /sponsors/{sponsorId}
+     * @allow (get, list, create, update, delete): if isAdmin()
+     * @deny: if !isAdmin()
+     * @principle Enforces admin-only access for managing sponsor data.
+     */
+    match /sponsors/{sponsorId} {
+      allow get, list, create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Allows anyone to read daily questions, but restricts writes to admin users only.
+     * @path /daily_questions/{dailyQuestionId}
+     * @allow (get, list): if true
+     * @allow (create, update, delete): if isAdmin()
+     * @deny (create, update, delete): if !isAdmin()
+     * @principle Allows public read access to daily questions; restricts writes to admins.
+     */
+    match /daily_questions/{dailyQuestionId} {
+      allow get, list: true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Allows users to create votes, and anyone to read votes. A user can only vote once.
+     * @path /daily_questions/{dailyQuestionId}/votes/{voteId}
+     * @allow (get, list): if true
+     * @allow create: if isSignedIn() && !userHasVoted(dailyQuestionId, request.auth.uid);
+     * @deny (update, delete): if false
+     * @principle Allows signed-in users to submit a single vote; restricts modification/deletion.
+     */
+    match /daily_questions/{dailyQuestionId}/votes/{voteId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && !userHasVoted(dailyQuestionId, request.auth.uid) 
+                    && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    /**
+     * @description Defines the admin role. Existence of a document for a user ID grants admin privileges.
+     * @path /roles_admin/{userId}
+     * @allow get: if isAdmin()
+     * @allow create: if false
+     * @allow update: if false
+     * @allow delete: if isAdmin()
+     * @allow list: if false; // No one should be able to list admin users
+     * @principle Uses document existence to determine admin status; protects the list of admin users from being read.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
+      allow list: if false; // No one should be able to list admin users
+    }
+
+    /**
+     * @description Checks if the current user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the current user is an admin.
+     * @return {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if a user has already voted on a specific question.
+     * @return {boolean} True if the user has voted, false otherwise.
+     */
+    function userHasVoted(questionId, userId) {
+      return exists(/databases/$(database)/documents/daily_questions/$(questionId)/votes/$(userId));
+    }
+  }
+}

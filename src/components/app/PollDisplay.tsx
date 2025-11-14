@@ -1,24 +1,26 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Poll } from '@/lib/types';
 import { registerVote } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { useUser } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 interface PollDisplayProps {
-  initialPoll: Poll;
+  initialPoll: Poll & { id: string };
 }
 
-function VoteButton({ optionText, children, variant }: { optionText: string; children: React.ReactNode, variant: 'primary' | 'secondary' }) {
+function VoteButton({ option, children, variant }: { option: 1 | 2; children: React.ReactNode, variant: 'primary' | 'secondary' }) {
   const { pending } = useFormStatus();
   return (
     <Button
       type="submit"
       name="option"
-      value={optionText}
+      value={option}
       className="w-full text-lg py-6 transition-all duration-300 transform active:scale-95 font-bold uppercase"
       variant={variant === 'primary' ? 'default' : 'destructive'}
       disabled={pending}
@@ -30,7 +32,37 @@ function VoteButton({ optionText, children, variant }: { optionText: string; chi
 
 
 export default function PollDisplay({ initialPoll }: PollDisplayProps) {
-    const [poll, formAction] = useActionState(registerVote, initialPoll);
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    // The component now relies on the `initialPoll` prop which is dynamically fetched.
+    const poll = initialPoll;
+
+    const handleVote = async (formData: FormData) => {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Error', description: 'You must be signed in to vote.' });
+            return;
+        }
+        if (!poll.id) {
+             toast({ variant: 'destructive', title: 'Error', description: 'Poll ID is missing.' });
+            return;
+        }
+
+        const option = parseInt(formData.get('option') as string, 10);
+        if (option !== 1 && option !== 2) {
+             toast({ variant: 'destructive', title: 'Error', description: 'Invalid vote option.' });
+            return;
+        }
+
+        const result = await registerVote(poll.id, option, user.uid);
+
+        if (result?.error) {
+            toast({ variant: 'destructive', title: 'Vote failed', description: result.error });
+        } else {
+            toast({ title: 'Success', description: 'Your vote has been cast!' });
+        }
+    };
+
 
     const option1 = poll.options[0] || { text: 'Yes', votes: 0, label: 'Yes' };
     const option2 = poll.options[1] || { text: 'No', votes: 0, label: 'No' };
@@ -48,11 +80,11 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={formAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <VoteButton optionText={option1.text} variant="primary">
+          <form action={handleVote} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <VoteButton option={1} variant="primary">
               {option1.label}
             </VoteButton>
-            <VoteButton optionText={option2.text} variant="secondary">
+            <VoteButton option={2} variant="secondary">
               {option2.label}
             </VoteButton>
           </form>
@@ -67,11 +99,11 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
             <div className="grid grid-cols-2 gap-4 items-center">
                 <div className="text-left">
                     <p className="font-bold text-4xl text-primary">{option1.votes}</p>
-                    <p className="text-sm uppercase text-muted-foreground">{option1.text}</p>
+                    <p className="text-sm uppercase text-muted-foreground">{option1.label}</p>
                 </div>
                 <div className="text-right">
                     <p className="font-bold text-4xl text-destructive">{option2.votes}</p>
-                    <p className="text-sm uppercase text-muted-foreground">{option2.text}</p>
+                    <p className="text-sm uppercase text-muted-foreground">{option2.label}</p>
                 </div>
             </div>
 

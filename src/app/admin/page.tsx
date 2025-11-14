@@ -1,11 +1,80 @@
+'use client';
+
 import AdminPage from '@/components/app/AdminPage';
-import { getPoll } from '@/app/actions';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useFirestore } from '@/firebase';
+import { collection, query, where, limit, getDocs } from 'firebase/firestore';
+import { useState, useEffect } from 'react';
+import type { DailyQuestion, Sponsor, Poll } from '@/lib/types';
 
-export default async function AdminDashboardPage() {
-  const poll = await getPoll();
+
+export default function AdminDashboardPage() {
+  const [poll, setPoll] = useState<Poll | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const firestore = useFirestore();
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    const fetchDailyQuestionAndSponsor = async () => {
+      setIsLoading(true);
+      try {
+        const now = new Date();
+        const q = query(
+          collection(firestore, 'daily_questions'),
+          where('startDate', '<=', now),
+          where('endDate', '>=', now),
+          limit(1)
+        );
+
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const doc = querySnapshot.docs[0];
+          const questionData = { id: doc.id, ...doc.data() } as DailyQuestion;
+          
+          let sponsorData: { name: string, url: string } = { name: '', url: '' };
+
+          if (questionData.sponsorId) {
+             const sponsorQuery = query(collection(firestore, 'sponsors'), where('id', '==', questionData.sponsorId), limit(1));
+             const sponsorSnapshot = await getDocs(sponsorQuery);
+             if(!sponsorSnapshot.empty) {
+                const sponsorDoc = sponsorSnapshot.docs[0].data() as Sponsor;
+                sponsorData.name = sponsorDoc.name;
+                sponsorData.url = sponsorDoc.websiteUrl;
+             }
+          }
+          
+          setPoll({
+              id: questionData.id,
+              question: questionData.questionText,
+              sponsor: sponsorData,
+              options: [
+                  { text: 'Yes', votes: 0, label: questionData.option1 },
+                  { text: 'No', votes: 0, label: questionData.option2 },
+              ],
+              totalVotes: 0, // Vote counts are handled on the main page
+          });
+
+        } else {
+          setPoll(null);
+        }
+      } catch (error) {
+        console.error("Error fetching daily question for admin:", error);
+        setPoll(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDailyQuestionAndSponsor();
+  }, [firestore]);
+
+
+  if (isLoading) {
+      return <div className="flex min-h-screen items-center justify-center">Loading admin dashboard...</div>
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background text-foreground">
@@ -31,7 +100,15 @@ export default async function AdminDashboardPage() {
               <CardDescription>Manage your daily polls and get AI-powered suggestions.</CardDescription>
             </CardHeader>
           </Card>
-          <AdminPage poll={poll} />
+          {poll ? (
+            <AdminPage poll={poll} />
+          ) : (
+            <Card>
+                <CardContent className="p-6">
+                    <p>No active poll found to manage.</p>
+                </CardContent>
+            </Card>
+          )}
         </div>
       </main>
     </div>

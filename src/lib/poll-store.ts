@@ -1,7 +1,10 @@
-// Simple in-memory store for the prototype. This will reset on server restarts.
+// This file is no longer the primary source of truth.
+// Poll data is now managed in Firestore.
+// This is kept for potential fallback or reference, but is not actively used by the main poll display.
 import type { Poll } from './types';
 
 let currentPoll: Poll = {
+  id: 'local',
   question: "Should Gavin's dad make Gavin keep Chewie in his room forever?",
   sponsor: {
     name: 'BarkBox',

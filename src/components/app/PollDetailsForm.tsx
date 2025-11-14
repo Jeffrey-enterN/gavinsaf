@@ -16,8 +16,8 @@ const FormSchema = z.object({
   question: z.string().min(10, { message: 'Question must be at least 10 characters.' }),
   positiveLabel: z.string().min(1, { message: 'Positive button label is required.' }),
   negativeLabel: z.string().min(1, { message: 'Negative button label is required.' }),
-  sponsorName: z.string().min(1, { message: 'Sponsor name is required.' }),
-  sponsorUrl: z.string().url({ message: 'Please enter a valid URL for the sponsor.' }),
+  sponsorName: z.string().optional(),
+  sponsorUrl: z.string().url({ message: 'Please enter a valid URL for the sponsor.' }).optional().or(z.literal('')),
 });
 
 function SubmitButton() {
@@ -40,8 +40,8 @@ export default function PollDetailsForm({ poll }: PollDetailsFormProps) {
       question: poll.question,
       positiveLabel: poll.options.find(o => o.text === 'Yes')?.label || '',
       negativeLabel: poll.options.find(o => o.text === 'No')?.label || '',
-      sponsorName: poll.sponsor.name,
-      sponsorUrl: poll.sponsor.url,
+      sponsorName: poll.sponsor?.name || '',
+      sponsorUrl: poll.sponsor?.url || '',
     },
   });
 
