@@ -10,11 +10,3 @@ export type Poll = {
   options: PollOption[];
   totalVotes: number;
 };
-
-export type Message = {
-    id: string;
-    messageText: string;
-    submittedDateTime: Timestamp;
-    isApproved: boolean;
-    userId: string;
-};

@@ -3,7 +3,6 @@ import { getPoll } from '@/app/actions';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import MessageApproval from '@/components/app/MessageApproval';
 
 export default async function AdminDashboardPage() {
   const poll = await getPoll();
@@ -33,7 +32,6 @@ export default async function AdminDashboardPage() {
             </CardHeader>
           </Card>
           <AdminPage currentQuestion={poll.question} />
-          <MessageApproval />
         </div>
       </main>
     </div>

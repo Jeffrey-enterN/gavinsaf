@@ -7,18 +7,13 @@
  * - /sponsors/{sponsorId}: Sponsor data, only accessible to admins.
  * - /daily_questions/{dailyQuestionId}: Publicly readable daily question data, only admins can write.
  * - /daily_questions/{dailyQuestionId}/votes/{voteId}: User votes on daily questions. Users can create, anyone can read.
- * - /messages/{messageId}: User-submitted messages. Users can create, only admins can read/write. Messages have an `isApproved` flag.
  * - /roles_admin/{userId}: Admin role assignments. Existence of a document indicates admin status.
  *
  * Key Security Decisions:
  * - Public read access to photos and daily questions.
  * - Admin-only access to sponsors and modification of daily questions.
  * - User-owned votes.
- * - Message approval process requiring admin privileges.
  * - No user listing is allowed for the admin role.
- *
- * Denormalization for Authorization:
- * - The `messages` collection uses the `isApproved` field to determine if a message should be displayed publicly. Admin users are able to edit the `isApproved` field.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -73,24 +68,6 @@ service cloud.firestore {
       allow get, list: if true;
       allow create: if isSignedIn();
       allow update, delete: if false;
-    }
-
-    /**
-     * @description Public users can view approved messages. Signed-in users can create messages. Admins can read all messages and approve them.
-     */
-    match /messages/{messageId} {
-      // ANYONE can read a message if it is approved.
-      // ANYONE can list messages if the query is for approved messages.
-      // Admins can read any message regardless of approval status.
-      allow read: if (resource.data.isApproved == true) ||
-                    (request.query.where.isApproved == true) ||
-                    isAdmin();
-
-      // Any SIGNED IN user can create a message, but it must be unapproved.
-      allow create: if isSignedIn() && request.resource.data.isApproved == false;
-
-      // Only ADMINS can update (approve) or delete messages.
-      allow update, delete: if isAdmin();
     }
 
     /**
