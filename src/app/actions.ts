@@ -1,8 +1,8 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
 import type { Poll, DailyQuestion } from '@/lib/types';
-import { getPoll as getCurrentPoll, updatePoll } from '@/lib/poll-store';
 import { getFirestore, doc, collection, addDoc, getDocs, query, where, serverTimestamp, updateDoc, limit, Timestamp } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 
@@ -80,24 +80,7 @@ export async function updatePollDetails(formData: FormData) {
         docToUpdate = snapshot.docs[0];
     }
 
-    // If no active poll, create one.
-    if (!docToUpdate) {
-        const newPollData: Omit<DailyQuestion, 'id'> = {
-            questionText: "Should Gavin be kicked out so Chewie can have his room?",
-            option1: "Kick Out Gavin!",
-            option2: "Kick Out the Dog!",
-            startDate: Timestamp.now(),
-            endDate: Timestamp.fromDate(new Date(Date.now() + 24 * 60 * 60 * 1000)), // 24 hours from now
-        };
-        const newDocRef = await addDoc(collection(firestore, 'daily_questions'), newPollData);
-        await updateDoc(newDocRef, { id: newDocRef.id });
-        revalidatePath('/');
-        revalidatePath('/admin');
-        return;
-    }
-
-    const docRef = doc(firestore, 'daily_questions', docToUpdate.id);
-    let sponsorId = docToUpdate.data().sponsorId;
+    let sponsorId = docToUpdate?.data().sponsorId;
 
     // If sponsor info is provided, find or create the sponsor
     if(sponsorName && sponsorUrl) {
@@ -117,6 +100,25 @@ export async function updatePollDetails(formData: FormData) {
     } else {
         sponsorId = null;
     }
+    
+    // If no active poll, create one.
+    if (!docToUpdate) {
+        const newPollData: Omit<DailyQuestion, 'id'> = {
+            questionText: question || "Should Gavin be kicked out so Chewie can have his room?",
+            option1: option1 || "Kick Out Gavin!",
+            option2: option2 || "Kick Out the Dog!",
+            startDate: Timestamp.now(),
+            endDate: Timestamp.fromDate(new Date(Date.now() + 24 * 60 * 60 * 1000)), // 24 hours from now
+            sponsorId: sponsorId || null,
+        };
+        const newDocRef = await addDoc(collection(firestore, 'daily_questions'), newPollData);
+        await updateDoc(newDocRef, { id: newDocRef.id });
+        revalidatePath('/');
+        revalidatePath('/admin');
+        return;
+    }
+
+    const docRef = doc(firestore, 'daily_questions', docToUpdate.id);
 
     await updateDoc(docRef, {
         questionText: question,

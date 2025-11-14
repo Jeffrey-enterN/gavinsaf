@@ -1,3 +1,4 @@
+
 'use client';
 
 import AdminPage from '@/components/app/AdminPage';
@@ -33,35 +34,30 @@ export default function AdminDashboardPage() {
           .map(doc => ({ id: doc.id, ...doc.data() } as DailyQuestion))
           .filter(q => q.startDate.toDate() <= now);
         
-        if (activeQuestions.length > 0) {
-          const questionData = activeQuestions[0];
-          
-          let sponsorData: { name: string, url: string } = { name: '', url: '' };
-
-          if (questionData.sponsorId) {
-             const sponsorQuery = query(collection(firestore, 'sponsors'), where('id', '==', questionData.sponsorId), limit(1));
-             const sponsorSnapshot = await getDocs(sponsorQuery);
-             if(!sponsorSnapshot.empty) {
-                const sponsorDoc = sponsorSnapshot.docs[0].data() as Sponsor;
-                sponsorData.name = sponsorDoc.name;
-                sponsorData.url = sponsorDoc.websiteUrl;
-             }
-          }
-          
-          setPoll({
-              id: questionData.id,
-              question: questionData.questionText,
-              sponsor: sponsorData,
-              options: [
-                  { text: 'Yes', votes: 0, label: questionData.option1 },
-                  { text: 'No', votes: 0, label: questionData.option2 },
-              ],
-              totalVotes: 0, // Vote counts are handled on the main page
-          });
-
-        } else {
-          setPoll(null);
+        let questionData: DailyQuestion | undefined = activeQuestions.length > 0 ? activeQuestions[0] : undefined;
+        let sponsorData: { name: string, url: string } = { name: '', url: '' };
+        
+        if (questionData && questionData.sponsorId) {
+           const sponsorQuery = query(collection(firestore, 'sponsors'), where('id', '==', questionData.sponsorId), limit(1));
+           const sponsorSnapshot = await getDocs(sponsorQuery);
+           if(!sponsorSnapshot.empty) {
+              const sponsorDoc = sponsorSnapshot.docs[0].data() as Sponsor;
+              sponsorData.name = sponsorDoc.name;
+              sponsorData.url = sponsorDoc.websiteUrl;
+           }
         }
+        
+        setPoll({
+            id: questionData?.id || 'new-poll',
+            question: questionData?.questionText || "Should Gavin be kicked out so Chewie can have his room?",
+            sponsor: sponsorData,
+            options: [
+                { text: 'Yes', votes: 0, label: questionData?.option1 || 'Kick Out Gavin!' },
+                { text: 'No', votes: 0, label: questionData?.option2 || 'Kick Out the Dog!' },
+            ],
+            totalVotes: 0, // Vote counts are handled on the main page
+        });
+
       } catch (error) {
         console.error("Error fetching daily question for admin:", error);
         setPoll(null);
@@ -107,7 +103,7 @@ export default function AdminDashboardPage() {
           ) : (
             <Card>
                 <CardContent className="p-6">
-                    <p>No active poll found to manage.</p>
+                    <p>There was an issue loading poll data. You can still create a new one using the form.</p>
                 </CardContent>
             </Card>
           )}
