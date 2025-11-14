@@ -79,18 +79,18 @@ service cloud.firestore {
      * @description Public users can view approved messages. Signed-in users can create messages. Admins can read all messages and approve them.
      */
     match /messages/{messageId} {
-        // Admins can perform any action on any message.
-        allow read, write: if isAdmin();
+      // ANYONE can read a message if it is approved.
+      // ANYONE can list messages if the query is for approved messages.
+      // Admins can read any message regardless of approval status.
+      allow read: if (resource.data.isApproved == true) ||
+                    (request.query.where.isApproved == true) ||
+                    isAdmin();
 
-        // Any signed-in user can create a message, but it must be submitted as unapproved.
-        allow create: if isSignedIn() && request.resource.data.isApproved == false;
+      // Any SIGNED IN user can create a message, but it must be unapproved.
+      allow create: if isSignedIn() && request.resource.data.isApproved == false;
 
-        // Any user (signed-in or not) can read an individual message if it is approved.
-        allow get: if resource.data.isApproved == true;
-        
-        // Anyone can list messages, but only if they are querying for approved messages.
-        // The client-side query MUST include `where('isApproved', '==', true)`.
-        allow list: if request.query.where.isApproved == true;
+      // Only ADMINS can update (approve) or delete messages.
+      allow update, delete: if isAdmin();
     }
 
     /**
