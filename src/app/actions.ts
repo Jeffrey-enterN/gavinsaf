@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import type { Poll } from '@/lib/types';
+import type { Poll, PollOption } from '@/lib/types';
 import { getPoll as getCurrentPoll, updatePoll } from '@/lib/poll-store';
 
 export async function getPoll(): Promise<Poll> {
@@ -50,6 +50,10 @@ export async function updatePollDetails(formData: FormData) {
     const sponsorUrl = formData.get('sponsorUrl') as string;
   
     if (question && positiveLabel && negativeLabel && sponsorName && sponsorUrl) {
+      
+      const positiveOption = currentPoll.options.find(o => o.text === 'Yes') || { text: 'Yes', votes: 0, label: ''};
+      const negativeOption = currentPoll.options.find(o => o.text === 'No') || { text: 'No', votes: 0, label: ''};
+
       const updatedPoll: Poll = {
         ...currentPoll,
         question,
@@ -58,8 +62,8 @@ export async function updatePollDetails(formData: FormData) {
             url: sponsorUrl,
         },
         options: [
-          { ...currentPoll.options.find(o => o.text === 'Yes')!, label: positiveLabel },
-          { ...currentPoll.options.find(o => o.text === 'No')!, label: negativeLabel },
+          { ...positiveOption, label: positiveLabel },
+          { ...negativeOption, label: negativeLabel },
         ],
       };
       updatePoll(updatedPoll);
@@ -68,4 +72,3 @@ export async function updatePollDetails(formData: FormData) {
     revalidatePath('/');
     revalidatePath('/admin');
   }
-
