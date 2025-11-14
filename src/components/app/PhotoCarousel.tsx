@@ -12,6 +12,11 @@ import Autoplay from 'embla-carousel-autoplay';
 
 const carouselImages = [
     {
+        "src": "https://storage.googleapis.com/studiostore/7a4a2592-0b73-4533-8255-081c7e2b7405.jpeg",
+        "alt": "A cat smoking a cigar reads a newspaper in a litter box while a man in a 'Bad at Fortnite' shirt looks on sadly.",
+        "hint": "cat fortnite"
+    },
+    {
         "src": "https://storage.googleapis.com/studiostore/65a3962d-08a8-4443-882d-b0a20a56b460.jpeg",
         "alt": "A cartoon drawing of a person wearing a 'Bad at Fortnite' t-shirt, sitting in a chair with a cat.",
         "hint": "cartoon fortnite"
