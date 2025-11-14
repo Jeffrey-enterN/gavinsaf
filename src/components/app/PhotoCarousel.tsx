@@ -12,19 +12,9 @@ import Autoplay from 'embla-carousel-autoplay';
 
 const carouselImages = [
     {
-        "src": "https://storage.googleapis.com/studiostore/7a4a2592-0b73-4533-8255-081c7e2b7405.jpeg",
-        "alt": "A cat smoking a cigar reads a newspaper in a litter box while a man in a 'Bad at Fortnite' shirt looks on sadly.",
-        "hint": "cat fortnite"
-    },
-    {
-        "src": "https://storage.googleapis.com/studiostore/65a3962d-08a8-4443-882d-b0a20a56b460.jpeg",
-        "alt": "A cartoon drawing of a person wearing a 'Bad at Fortnite' t-shirt, sitting in a chair with a cat.",
-        "hint": "cartoon fortnite"
-    },
-    {
-        "src": "https://storage.googleapis.com/studiostore/1b8b8d9a-8e2b-4b2a-9e1e-2c9a9f7e5b7b.jpeg",
-        "alt": "A man in a 'Bad at Fortnite' t-shirt is being arrested by a cat police officer.",
-        "hint": "cat police"
+        "src": "https://firebasestorage.googleapis.com/v0/b/studio-8692957171-66e6d.firebasestorage.app/o/07a06c66-4be2-4e14-9749-b7308720b91e_1750041933683.png?alt=media&token=1a8e321f-6f78-41d8-beff-071fcb305746",
+        "alt": "A heroic figure in a futuristic setting, holding a glowing staff with a city in the background.",
+        "hint": "future hero"
     }
 ];
 
