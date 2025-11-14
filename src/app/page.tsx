@@ -1,13 +1,14 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { PhotoCarousel } from '@/components/app/PhotoCarousel';
 import PollDisplay from '@/components/app/PollDisplay';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { useFirestore, useCollection, useAuth, useUser } from '@/firebase';
-import { collection, query, where, limit, getDocs } from 'firebase/firestore';
-import type { DailyQuestion, Sponsor } from '@/lib/types';
+import { useFirestore, useCollection, useAuth, useUser, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit, Timestamp } from 'firebase/firestore';
+import type { DailyQuestion, Sponsor, Poll } from '@/lib/types';
 import { initiateAnonymousSignIn } from '@/firebase';
 
 // Mock data for previous votes
@@ -18,10 +19,6 @@ const previousVotes = [
 ];
 
 export default function Home() {
-  const [dailyQuestion, setDailyQuestion] = useState<DailyQuestion | null>(null);
-  const [sponsor, setSponsor] = useState<Sponsor | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
@@ -32,73 +29,54 @@ export default function Home() {
     }
   }, [isUserLoading, user, auth]);
 
-  useEffect(() => {
-    if (!firestore) return;
-
-    const fetchDailyQuestion = async () => {
-      setIsLoading(true);
-      try {
-        const now = new Date();
-        const q = query(
-          collection(firestore, 'daily_questions'),
-          where('endDate', '>=', now),
-          limit(10) // Fetch more to filter on client
-        );
-
-        const querySnapshot = await getDocs(q);
-        const activeQuestions = querySnapshot.docs
-            .map(doc => ({ id: doc.id, ...doc.data() } as DailyQuestion))
-            .filter(q => q.startDate.toDate() <= now);
-
-        if (activeQuestions.length > 0) {
-          const questionData = activeQuestions[0];
-          setDailyQuestion(questionData);
-
-          // Fetch sponsor if there's a sponsorId
-          if (questionData.sponsorId) {
-            const sponsorQuery = query(collection(firestore, 'sponsors'), where('id', '==', questionData.sponsorId), limit(1));
-            const sponsorSnapshot = await getDocs(sponsorQuery);
-            if(!sponsorSnapshot.empty) {
-                const sponsorDoc = sponsorSnapshot.docs[0];
-                setSponsor({ id: sponsorDoc.id, ...sponsorDoc.data() } as Sponsor)
-            } else {
-                setSponsor(null);
-            }
-          } else {
-            setSponsor(null);
-          }
-
-        } else {
-          setDailyQuestion(null);
-          setSponsor(null);
-        }
-      } catch (error) {
-        console.error("Error fetching daily question:", error);
-        setDailyQuestion(null);
-        setSponsor(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDailyQuestion();
+  const questionsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(
+        collection(firestore, 'daily_questions'),
+        where('endDate', '>=', Timestamp.now()),
+        limit(1)
+    );
   }, [firestore]);
+
+  const { data: questions, isLoading: isLoadingQuestions } = useCollection<DailyQuestion>(questionsQuery);
+  const activeQuestion = useMemo(() => questions?.find(q => q.startDate.toDate() <= new Date()), [questions]);
   
-  const votesCollectionRef = dailyQuestion ? collection(firestore, 'daily_questions', dailyQuestion.id, 'votes') : null;
+  const sponsorQuery = useMemoFirebase(() => {
+    if (!firestore || !activeQuestion?.sponsorId) return null;
+    return query(
+        collection(firestore, 'sponsors'), 
+        where('id', '==', activeQuestion.sponsorId), 
+        limit(1)
+    );
+  }, [firestore, activeQuestion]);
+
+  const { data: sponsors, isLoading: isLoadingSponsors } = useCollection<Sponsor>(sponsorQuery);
+  const sponsor = sponsors?.[0];
+
+  const votesCollectionRef = useMemoFirebase(() => 
+    activeQuestion ? collection(firestore, 'daily_questions', activeQuestion.id, 'votes') : null
+  , [firestore, activeQuestion]);
+  
   const { data: votes, isLoading: votesLoading } = useCollection(votesCollectionRef);
 
-  const poll = dailyQuestion && votes ? {
-    question: dailyQuestion.questionText,
-    sponsor: sponsor || { name: 'No Sponsor', url: '#' },
-    options: [
-        { text: dailyQuestion.option1, votes: votes.filter(v => v.voteOption === 1).length, label: dailyQuestion.option1 },
-        { text: dailyQuestion.option2, votes: votes.filter(v => v.voteOption === 2).length, label: dailyQuestion.option2 },
-    ],
-    totalVotes: votes.length,
-    id: dailyQuestion.id,
-  } : null;
+  const poll: Poll | null = useMemo(() => {
+    if (!activeQuestion || votes === null) return null;
 
-  if (isLoading || isUserLoading) {
+    return {
+      question: activeQuestion.questionText,
+      sponsor: sponsor ? { name: sponsor.name, url: sponsor.websiteUrl } : { name: 'No Sponsor', url: '#' },
+      options: [
+          { text: activeQuestion.option1, votes: votes.filter(v => v.voteOption === 1).length, label: activeQuestion.option1 },
+          { text: activeQuestion.option2, votes: votes.filter(v => v.voteOption === 2).length, label: activeQuestion.option2 },
+      ],
+      totalVotes: votes.length,
+      id: activeQuestion.id,
+    };
+  }, [activeQuestion, sponsor, votes]);
+  
+  const isLoading = isLoadingQuestions || isUserLoading || votesLoading || isLoadingSponsors;
+
+  if (isLoading) {
     return <div className="flex min-h-screen items-center justify-center">Loading...</div>
   }
 
@@ -125,7 +103,7 @@ export default function Home() {
       </div>
 
       <div className="w-full max-w-4xl">
-        {poll && <PollDisplay initialPoll={poll} />}
+        {poll && <PollDisplay initialPoll={poll as Poll & { id: string }} />}
         {!poll && !isLoading && (
             <Card className="w-full border-2 bg-card/80">
                 <CardHeader>

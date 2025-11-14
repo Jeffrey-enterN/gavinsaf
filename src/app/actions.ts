@@ -19,6 +19,7 @@ export async function registerVote(pollId: string, option: 1 | 2, userId: string
     
     // In a real app, you would have more robust security rules to prevent multiple votes.
     // For this prototype, we'll check on the server-side.
+    // The security rules should be the primary enforcement of this.
     const voteQuery = query(votesRef, where('userId', '==', userId));
     const voteSnapshot = await getDocs(voteQuery);
 
@@ -119,13 +120,16 @@ export async function updatePollDetails(formData: FormData) {
     }
 
     const docRef = doc(firestore, 'daily_questions', docToUpdate.id);
+    
+    const updateData: any = {};
+    if (question) updateData.questionText = question;
+    if (option1) updateData.option1 = option1;
+    if (option2) updateData.option2 = option2;
+    if (sponsorId !== undefined) updateData.sponsorId = sponsorId;
 
-    await updateDoc(docRef, {
-        questionText: question,
-        option1: option1,
-        option2: option2,
-        sponsorId: sponsorId,
-    });
+    if (Object.keys(updateData).length > 0) {
+        await updateDoc(docRef, updateData);
+    }
   
     revalidatePath('/');
     revalidatePath('/admin');
