@@ -1,7 +1,7 @@
 'use client';
 
 import AdminPage from '@/components/app/AdminPage';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useFirestore } from '@/firebase';
@@ -24,15 +24,17 @@ export default function AdminDashboardPage() {
         const now = new Date();
         const q = query(
           collection(firestore, 'daily_questions'),
-          where('startDate', '<=', now),
           where('endDate', '>=', now),
-          limit(1)
+          limit(10) // fetch more to filter on client
         );
 
         const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-          const doc = querySnapshot.docs[0];
-          const questionData = { id: doc.id, ...doc.data() } as DailyQuestion;
+        const activeQuestions = querySnapshot.docs
+          .map(doc => ({ id: doc.id, ...doc.data() } as DailyQuestion))
+          .filter(q => q.startDate.toDate() <= now);
+        
+        if (activeQuestions.length > 0) {
+          const questionData = activeQuestions[0];
           
           let sponsorData: { name: string, url: string } = { name: '', url: '' };
 

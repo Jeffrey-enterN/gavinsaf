@@ -41,15 +41,17 @@ export default function Home() {
         const now = new Date();
         const q = query(
           collection(firestore, 'daily_questions'),
-          where('startDate', '<=', now),
           where('endDate', '>=', now),
-          limit(1)
+          limit(10) // Fetch more to filter on client
         );
 
         const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-          const doc = querySnapshot.docs[0];
-          const questionData = { id: doc.id, ...doc.data() } as DailyQuestion;
+        const activeQuestions = querySnapshot.docs
+            .map(doc => ({ id: doc.id, ...doc.data() } as DailyQuestion))
+            .filter(q => q.startDate.toDate() <= now);
+
+        if (activeQuestions.length > 0) {
+          const questionData = activeQuestions[0];
           setDailyQuestion(questionData);
 
           // Fetch sponsor if there's a sponsorId
