@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import type { Poll, DailyQuestion } from '@/lib/types';
 import { getPoll as getCurrentPoll, updatePoll } from '@/lib/poll-store';
-import { getFirestore, doc, collection, addDoc, getDocs, query, where, serverTimestamp } from 'firebase/firestore';
+import { getFirestore, doc, collection, addDoc, getDocs, query, where, serverTimestamp, updateDoc, limit } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
 
 export async function getPoll(): Promise<Poll | null> {
@@ -17,7 +17,8 @@ export async function registerVote(pollId: string, option: 1 | 2, userId: string
     const dailyQuestionRef = doc(firestore, 'daily_questions', pollId);
     const votesRef = collection(dailyQuestionRef, 'votes');
     
-    // Check if the user has already voted
+    // In a real app, you would have more robust security rules to prevent multiple votes.
+    // For this prototype, we'll check on the server-side.
     const voteQuery = query(votesRef, where('userId', '==', userId));
     const voteSnapshot = await getDocs(voteQuery);
 
@@ -52,7 +53,6 @@ export async function setNewQuestion(formData: FormData) {
     if (!snapshot.empty) {
         const docToUpdate = snapshot.docs[0];
         const docRef = doc(firestore, 'daily_questions', docToUpdate.id);
-        const { updateDoc } = await import('firebase/firestore');
         await updateDoc(docRef, {
             questionText: question.trim()
         });
@@ -65,9 +65,9 @@ export async function setNewQuestion(formData: FormData) {
 export async function updatePollDetails(formData: FormData) {
     const { firestore } = initializeFirebase();
 
-    const question = formData.get('question') as string;
-    const option1 = formData.get('positiveLabel') as string;
-    const option2 = formData.get('negativeLabel') as string;
+    const question = "Should Gavin be kicked out so Chewie can have his room?";
+    const option1 = "Kick Out Gavin!";
+    const option2 = "Kick Out the Dog!";
     const sponsorName = formData.get('sponsorName') as string;
     const sponsorUrl = formData.get('sponsorUrl') as string;
   
@@ -80,7 +80,6 @@ export async function updatePollDetails(formData: FormData) {
       if (!snapshot.empty) {
         const docToUpdate = snapshot.docs[0];
         const docRef = doc(firestore, 'daily_questions', docToUpdate.id);
-        const { updateDoc } = await import('firebase/firestore');
 
         let sponsorId = docToUpdate.data().sponsorId;
 
