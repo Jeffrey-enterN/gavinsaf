@@ -12,6 +12,11 @@ import Autoplay from 'embla-carousel-autoplay';
 
 const carouselImages = [
     {
+        "src": "https://firebasestorage.googleapis.com/v0/b/studio-8692957171-66e6d.firebasestorage.app/o/AB3C599C-2E09-4778-A64B-A8E60D59337A_1750105792044.png?alt=media&token=3d13bbc1-5284-4698-84fd-66e5a42e9fad",
+        "alt": "A dramatic scene with a figure in a futuristic suit and a massive, detailed monster.",
+        "hint": "future monster"
+    },
+    {
         "src": "https://firebasestorage.googleapis.com/v0/b/studio-8692957171-66e6d.firebasestorage.app/o/7C270A7F-4085-40C7-9B3E-2B984EAE6506_1755299618880.png?alt=media&token=0a28bacb-2607-4490-83db-f458872f3f31",
         "alt": "A close-up of a futuristic soldier in a high-tech helmet and armor.",
         "hint": "futuristic soldier"
