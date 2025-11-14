@@ -1,9 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from '@/components/ui/alert-dialog';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Inconsolata } from 'next/font/google';
@@ -20,14 +33,11 @@ function BlinkingCursor() {
   return <span className="animate-blink">_</span>;
 }
 
-// Add this animation to your globals.css or a relevant CSS file
-// @keyframes blink { 50% { opacity: 0; } }
-// .animate-blink { animation: blink 1s step-end infinite; }
-
 export default function DecoyAdminPage() {
   const [password, setPassword] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showMagicWord, setShowMagicWord] = useState(false);
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -47,20 +57,50 @@ export default function DecoyAdminPage() {
     }, 500);
   };
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      const timer = setTimeout(() => {
+        setShowMagicWord(true);
+      }, 10000); // 10 seconds
+
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated]);
+
   if (isAuthenticated) {
     return (
-      <div className={cn("flex min-h-screen items-center justify-center bg-black text-green-500 font-mono text-4xl", inconsolata.variable)}>
-        <div>
-          ADMIN<BlinkingCursor />
+      <>
+        <div
+          className={cn(
+            'flex min-h-screen items-center justify-center bg-black text-green-500 font-mono text-4xl',
+            inconsolata.variable
+          )}
+        >
+          <div>
+            ADMIN
+            <BlinkingCursor />
+          </div>
         </div>
-      </div>
+        <AlertDialog open={showMagicWord} onOpenChange={setShowMagicWord}>
+          <AlertDialogContent className="bg-black text-green-500 font-mono border-green-500/50">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-2xl">
+                Ah! Ah! Ah!
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-green-500/80 pt-4 text-lg">
+                You didn't say the magic word!
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
     );
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm">
-         <Card>
+        <Card>
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold">Secure Access</CardTitle>
             <CardDescription>Enter password to continue</CardDescription>
@@ -73,7 +113,7 @@ export default function DecoyAdminPage() {
                   id="password"
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={e => setPassword(e.target.value)}
                   required
                 />
               </div>
