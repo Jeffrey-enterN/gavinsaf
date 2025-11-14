@@ -12,6 +12,11 @@ import Autoplay from 'embla-carousel-autoplay';
 
 const carouselImages = [
     {
+        "src": "https://storage.googleapis.com/studiostore/65a3962d-08a8-4443-882d-b0a20a56b460.jpeg",
+        "alt": "A cartoon drawing of a person wearing a 'Bad at Fortnite' t-shirt, sitting in a chair with a cat.",
+        "hint": "cartoon fortnite"
+    },
+    {
         "src": "https://images.unsplash.com/photo-1618338781933-46735a22d5d8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjYXJ0b29uJTIwY2F0JTIwaW4lMjBjb3AlMjB1bmlmb3JtfGVufDB8fHx8MTc0MjQ4NjM4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
         "alt": "Cartoon cat police officer arresting a person.",
         "hint": "cartoon cat"
