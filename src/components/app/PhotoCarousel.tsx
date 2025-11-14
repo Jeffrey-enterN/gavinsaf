@@ -22,19 +22,9 @@ const carouselImages = [
         "hint": "cartoon fortnite"
     },
     {
-        "src": "https://images.unsplash.com/photo-1618338781933-46735a22d5d8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjYXJ0b29uJTIwY2F0JTIwaW4lMjBjb3AlMjB1bmlmb3JtfGVufDB8fHx8MTc0MjQ4NjM4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
-        "alt": "Cartoon cat police officer arresting a person.",
-        "hint": "cartoon cat"
-    },
-    {
-        "src": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYXR8ZW58MHx8fHwxNzQyNDg2NDQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-        "alt": "A regular cat.",
-        "hint": "cat"
-    },
-    {
-        "src": "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjYXJ0b29uJTIwY2F0fGVufDB8fHx8MTc0MjQ4NjQ3N3ww&ixlib=rb-4.1.0&q=80&w=1080",
-        "alt": "A cartoon cat with sunglasses.",
-        "hint": "cartoon cat"
+        "src": "https://storage.googleapis.com/studiostore/1b8b8d9a-8e2b-4b2a-9e1e-2c9a9f7e5b7b.jpeg",
+        "alt": "A man in a 'Bad at Fortnite' t-shirt is being arrested by a cat police officer.",
+        "hint": "cat police"
     }
 ];
 
