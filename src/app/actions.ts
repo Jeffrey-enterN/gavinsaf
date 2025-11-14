@@ -31,15 +31,41 @@ export async function setNewQuestion(formData: FormData) {
 
   if (question && question.trim().length > 0) {
     const newPoll = {
+      ...getCurrentPoll(),
       question: question.trim(),
-      options: [
-        { text: 'Yes', votes: 0 },
-        { text: 'No', votes: 0 },
-      ],
-      totalVotes: 0,
     };
     updatePoll(newPoll);
   }
   revalidatePath('/');
   revalidatePath('/admin');
 }
+
+export async function updatePollDetails(formData: FormData) {
+    const currentPoll = getCurrentPoll();
+
+    const question = formData.get('question') as string;
+    const positiveLabel = formData.get('positiveLabel') as string;
+    const negativeLabel = formData.get('negativeLabel') as string;
+    const sponsorName = formData.get('sponsorName') as string;
+    const sponsorUrl = formData.get('sponsorUrl') as string;
+  
+    if (question && positiveLabel && negativeLabel && sponsorName && sponsorUrl) {
+      const updatedPoll: Poll = {
+        ...currentPoll,
+        question,
+        sponsor: {
+            name: sponsorName,
+            url: sponsorUrl,
+        },
+        options: [
+          { ...currentPoll.options.find(o => o.text === 'Yes')!, label: positiveLabel },
+          { ...currentPoll.options.find(o => o.text === 'No')!, label: negativeLabel },
+        ],
+      };
+      updatePoll(updatedPoll);
+    }
+  
+    revalidatePath('/');
+    revalidatePath('/admin');
+  }
+

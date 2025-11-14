@@ -26,7 +26,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? 'Updating...' : 'Set New Daily Question'}
+      {pending ? 'Updating...' : 'Set New Daily Question Only'}
     </Button>
   );
 }
@@ -55,9 +55,9 @@ export default function SetQuestionForm({ currentQuestion, suggestedQuestion }: 
       <Form {...form}>
         <form action={setNewQuestion}>
           <CardHeader>
-            <CardTitle>Set Daily Question</CardTitle>
+            <CardTitle>Set Daily Question Only</CardTitle>
             <CardDescription>
-              Enter the new question for the daily poll. The current options will be reset to "Yes" and "No".
+              Quickly update just the poll question. The sponsor and button labels will remain unchanged.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

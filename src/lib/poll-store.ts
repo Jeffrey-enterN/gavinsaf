@@ -3,9 +3,13 @@ import type { Poll } from './types';
 
 let currentPoll: Poll = {
   question: "Should Gavin's dad make Gavin keep Chewie in his room forever?",
+  sponsor: {
+    name: 'BarkBox',
+    url: 'https://www.barkbox.com',
+  },
   options: [
-    { text: 'Yes', votes: 0 },
-    { text: 'No', votes: 0 },
+    { text: 'Yes', votes: 0, label: 'Chewie Deserves Gavin\'s Room' },
+    { text: 'No', votes: 0, label: 'Abandon the Dog' },
   ],
   totalVotes: 0,
 };

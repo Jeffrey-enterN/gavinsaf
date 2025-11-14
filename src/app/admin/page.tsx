@@ -31,7 +31,7 @@ export default async function AdminDashboardPage() {
               <CardDescription>Manage your daily polls and get AI-powered suggestions.</CardDescription>
             </CardHeader>
           </Card>
-          <AdminPage currentQuestion={poll.question} />
+          <AdminPage poll={poll} />
         </div>
       </main>
     </div>

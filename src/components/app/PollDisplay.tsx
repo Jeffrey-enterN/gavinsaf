@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormStatus } from 'react-dom';
 import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import type { Poll } from '@/lib/types';
 import { registerVote } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -32,8 +32,8 @@ function VoteButton({ optionText, children, variant }: { optionText: string; chi
 export default function PollDisplay({ initialPoll }: PollDisplayProps) {
     const [poll, formAction] = useActionState(registerVote, initialPoll);
 
-    const option1 = poll.options[0] || { text: 'Yes', votes: 0 };
-    const option2 = poll.options[1] || { text: 'No', votes: 0 };
+    const option1 = poll.options[0] || { text: 'Yes', votes: 0, label: 'Yes' };
+    const option2 = poll.options[1] || { text: 'No', votes: 0, label: 'No' };
     const totalVotes = poll.totalVotes;
     const option1Percentage = totalVotes > 0 ? (option1.votes / totalVotes) * 100 : 0;
     const option2Percentage = totalVotes > 0 ? (option2.votes / totalVotes) * 100 : 0;
@@ -49,11 +49,11 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
         </CardHeader>
         <CardContent>
           <form action={formAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <VoteButton optionText="Yes" variant="primary">
-              Chewie Deserves Gavin's Room
+            <VoteButton optionText={option1.text} variant="primary">
+              {option1.label}
             </VoteButton>
-            <VoteButton optionText="No" variant="secondary">
-              Abandon the Dog
+            <VoteButton optionText={option2.text} variant="secondary">
+              {option2.label}
             </VoteButton>
           </form>
         </CardContent>
@@ -78,14 +78,14 @@ export default function PollDisplay({ initialPoll }: PollDisplayProps) {
             <div className="space-y-2">
                 <div className="w-full">
                      <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                        <span>CHEWIE DESERVES GAVIN'S ROOM</span>
+                        <span>{option1.label}</span>
                         <span>{option1Percentage.toFixed(1)}%</span>
                     </div>
                     <Progress value={option1Percentage} className="h-6 [&>div]:bg-primary" />
                 </div>
                 <div className="w-full">
                      <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                        <span>ABANDON THE DOG</span>
+                        <span>{option2.label}</span>
                         <span>{option2Percentage.toFixed(1)}%</span>
                     </div>
                     <Progress value={option2Percentage} className="h-6 [&>div]:bg-destructive" />

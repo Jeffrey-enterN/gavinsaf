@@ -26,8 +26,8 @@ export default async function Home() {
         <Card className="mb-8 border-2 bg-card/80">
             <CardContent className="p-4 text-center">
                 <p className="text-xs text-primary mb-1">Sponsored by</p>
-                <Link href="https://www.barkbox.com" target="_blank" rel="noopener noreferrer" className="text-lg font-bold text-primary hover:underline">
-                    BarkBox
+                <Link href={poll.sponsor.url} target="_blank" rel="noopener noreferrer" className="text-lg font-bold text-primary hover:underline">
+                    {poll.sponsor.name}
                 </Link>
             </CardContent>
         </Card>
