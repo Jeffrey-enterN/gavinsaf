@@ -52,12 +52,12 @@ export function PhotoCarousel() {
         <CarouselContent>
           {carouselImages.map((item, index) => (
             <CarouselItem key={index}>
-              <div className="relative aspect-[16/9] w-full overflow-hidden">
+              <div className="relative w-full h-[500px] overflow-hidden">
                 <Image
                   src={item.src}
                   alt={item.alt}
                   fill
-                  className="object-cover"
+                  className="object-contain"
                   data-ai-hint={item.hint}
                 />
               </div>
