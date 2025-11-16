@@ -170,16 +170,6 @@ export default function Home() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-2 bg-card/80">
-          <CardHeader>
-            <CardTitle className="font-headline text-2xl text-primary uppercase">Mission Briefing</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Return daily for new scenarios involving Gavin and Luke Skywhisker. All missions require public vote for authorization.
-                <Link href="/admin/auth" className="text-xs text-background/50 hover:text-primary/50 transition-colors"> Authorized personnel only.</Link>
-            </p>
-          </CardContent>
-        </Card>
       </div>
     </main>
   );
