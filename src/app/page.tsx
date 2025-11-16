@@ -152,7 +152,7 @@ export default function Home() {
         )}
       </div>
       
-      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="w-full max-w-4xl">
         <Card className="border-2 bg-card/80">
           <CardHeader>
             <CardTitle className="font-headline text-2xl text-primary uppercase">Previous Votes</CardTitle>
