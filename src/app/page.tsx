@@ -11,10 +11,91 @@ import { getPoll } from '@/app/actions';
 
 // Mock data for previous votes
 const previousVotes = [
-  { date: 'May 21', title: 'Fortnite Skills Assessment', description: 'Is Gavin bad at Fortnite? 8,102 yes, 120 no. Verdict: literally the worst.' },
-  { date: 'May 22', title: 'Grounding Protocol', description: 'Should Gavin be grounded for wash odyssey? 8,094 yes, 414 no. Grounding authorized.' },
-  { date: 'May 23', title: 'Coolness Evaluation', description: 'Is Gavin a dork or what? 888 yes, 1700 no. Cool status: contact.' },
-];
+    {
+      date: 'May 15, 2025',
+      title: 'Fortnite Skills Assessment',
+      question: 'Is Gavin bad at Fortnite?',
+      results: 'Yes: 81,663 vs No: 3',
+      verdict: 'Verdict: Gavin is literally the worst.',
+    },
+    {
+      date: 'June 1, 2025',
+      title: 'Grounding Assessment',
+      question: 'Should Gavin be grounded for not washing the dishes?',
+      results: 'Yes: 96,721 vs No: 12',
+      verdict: 'Grounding authorized',
+    },
+    {
+      date: 'June 15, 2025',
+      title: 'Celebration Or Bust',
+      question: "Should we just skip celebrating Gavin's birthday this year?",
+      results: 'Yes: 102,552 vs No: 1,318',
+      verdict: "Looks like you aren't getting older.",
+    },
+    {
+      date: 'July 1, 2025',
+      title: 'Cool Dude',
+      question: 'Is Gavin a dork or what?',
+      results: 'Yes: 106,339 vs What?: 443',
+      verdict: 'NERD ALERT',
+    },
+    {
+      date: 'July 15, 2025',
+      title: 'Coming Soon',
+      question: 'Should Gavin have to reenact a dramatic movie trailer every time someone says his name?',
+      results: 'Yes: 102,443 vs No: 6,875',
+      verdict: 'Coming soon to a living room near you...',
+    },
+    {
+      date: 'August 1, 2025',
+      title: 'Tennis Practice',
+      question: 'Should Gavin be used as target practice for a tennis serving machine?',
+      results: 'Yes: 119,382 vs No: 2',
+      verdict: 'Love Means Nothing',
+    },
+    {
+      date: 'August 15, 2025',
+      title: 'Lego Time',
+      question: 'Should Gavin have to build a lego statue in honor of each cat that is at least 100 feet tall?',
+      results: 'Yes: 101,885 vs No: 16,223',
+      verdict: 'Get the bricks!',
+    },
+    {
+      date: 'September 1, 2025',
+      title: 'Lego Lego',
+      question: 'Should Gavin have to break the world record for the longest sprint across Lego bricks before he can have any electronic device?',
+      results: 'Yes: 105,448 vs No: 12,301',
+      verdict: 'There are lots of Amish communities...',
+    },
+    {
+      date: 'September 15, 2025',
+      title: "He's Mentioned Where???",
+      question: "Would Gavin's name have been included in the Epstein file?",
+      results: 'Yes: 23,481,229 vs No: 67',
+      verdict: '',
+    },
+    {
+      date: 'October 1, 2025',
+      title: 'TREATS!',
+      question: 'Should Gavin be gifted a bag of candy?',
+      results: 'Yes: 21 vs No: 121,318',
+      verdict: 'Avoid Diabetes, Gavin',
+    },
+    {
+      date: 'October 15, 2025',
+      title: 'Ring the Bell',
+      question: 'Should Gavin be forced to be a personal butler for our cats?',
+      results: 'Yes: 89,412 vs No: 12,315',
+      verdict: 'The cats need you attention.',
+    },
+    {
+      date: 'November 1, 2025',
+      title: 'Birthday',
+      question: "Will Gavin probably ruin his dad's birthday by eating all the birthday cake?",
+      results: 'Yes: 565,321 vs No: 1',
+      verdict: "That's Not Your Cake!",
+    },
+  ];
 
 export default function Home() {
   const [poll, setPoll] = useState<Poll | null>(null);
@@ -77,11 +158,13 @@ export default function Home() {
             <CardTitle className="font-headline text-2xl text-primary uppercase">Previous Votes</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="space-y-6">
               {previousVotes.map((vote, index) => (
                 <div key={index}>
                   <p className="text-sm font-bold text-primary">{vote.date} | {vote.title}</p>
-                  <p className="text-xs text-muted-foreground">{vote.description}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{vote.question}</p>
+                  <p className="text-xs text-primary/80">{vote.results}</p>
+                  {vote.verdict && <p className="text-xs font-semibold text-muted-foreground">{vote.verdict}</p>}
                 </div>
               ))}
             </div>
